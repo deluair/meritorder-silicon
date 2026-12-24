@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "year": 2025,
+  "binary_format": "MORD0001",
+  "policy_grid": {
+    "n_tau": 31,
+    "tau_min_usd_tco2": 0.0,
+    "tau_max_usd_tco2": 150.0,
+    "tau_step_usd_tco2": 5.0,
+    "n_shock": 7,
+    "total_scenarios": 217,
+    "cleared_market_hours_per_grid": 1900920,
+    "shocks": [
+      {
+        "id": 0,
+        "name": "Baseline (2025 Fuels & VRE)",
+        "gas_mult": 1.0,
+        "vre_mult": 1.0
+      },
+      {
+        "id": 1,
+        "name": "Low Gas (-40%)",
+        "gas_mult": 0.6,
+        "vre_mult": 1.0
+      },
+      {
+        "id": 2,
+        "name": "High Gas (+75%)",
+        "gas_mult": 1.75,
+        "vre_mult": 1.0
+      },
+      {
+        "id": 3,
+        "name": "+25% Wind & Solar Entry",
+        "gas_mult": 1.0,
+        "vre_mult": 1.25
+      },
+      {
+        "id": 4,
+        "name": "+50% Wind & Solar Entry",
+        "gas_mult": 1.0,
+        "vre_mult": 1.5
+      },
+      {
+        "id": 5,
+        "name": "+100% Wind & Solar Entry",
+        "gas_mult": 1.0,
+        "vre_mult": 2.0
+      },
+      {
+        "id": 6,
+        "name": "+100% VRE + High Gas (+75%)",
+        "gas_mult": 1.75,
+        "vre_mult": 2.0
+      }
+    ]
+  },
+  "grids": {
+    "pjm": {
+      "ba": "PJM",
+      "label": "PJM Interconnection",
+      "lst_offset_h": -5,
+      "voll_usd_mwh": 2000.0,
+      "withhold_mw": 1000.0,
+      "firm_share": 0.15
+    },
+    "ercot": {
+      "ba": "ERCO",
+      "label": "ERCOT (Texas)",
+      "lst_offset_h": -6,
+      "voll_usd_mwh": 5000.0,
+      "withhold_mw": 1000.0,
+      "firm_share": 0.15
+    }
+  },
+  "fuel_prices": {
+    "eia_mer_t09_09": {
+      "url": "https://www.eia.gov/totalenergy/data/browser/csv.php?tbl=T09.09",
+      "bytes": 673635,
+      "sha256": "cca0307cf40a402f19eaa40f422f42342c86d0213f3cc2368dd4d748b495becd",
+      "last_modified": ""
+    },
+    "fred_dhhngsp": {
+      "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DHHNGSP",
+      "bytes": 116937,
+      "sha256": "5960a2a3fcd1c5e12437cd25f56688d12017c52af4f0f8617cb4c6f32f17c4fe",
+      "last_modified": "Wed, 23 Dec 2026 18:32:25 GMT"
+    },
+    "resolved_2025_prices_usd_per_mmbtu": {
+      "coal_CLERDUS": {
+        "period": "202513",
+        "value": 2.42
+      },
+      "natural_gas_NGERDUS": {
+        "period": "202513",
+        "value": 3.87
+      },
+      "petroleum_PAERDUS": {
+        "period": "202513",
+        "value": 13.18
+      },
+      "distillate_DKERDUS": {
+        "period": "202513",
+        "value": 18.01
+      },
+      "henry_hub_DHHNGSP_2025_mean": 3.5161,
+      "henry_hub_DHHNGSP_2025_days": 248,
+      "biomass_other_assumed": 3.0
+    },
+    "base_fuel_prices_vector": [
+      0.0,
+      0.0,
+      2.42,
+      3.87,
+      13.18,
+      3.0
+    ]
+  },
+  "egrid2023": {
+    "source": {
+      "url": "https://www.epa.gov/system/files/documents/2025-06/egrid2023_data_rev2.xlsx",
+      "bytes": 21213301,
+      "sha256": "895cd81dd8662406189ad8adf5a2578dcb362cdb5cff7cca81b10ee6bd2447c6",
+      "last_modified": "Mon, 16 Jun 2025 15:33:55 GMT"
+    },
+    "fleets": {
+      "pjm": {
+        "n_generators": 2344,
+        "total_dispatchable_mw": 194680.3,
+        "capacity_by_fuel_mw": {
+          "COAL": 39272.5,
+          "GAS": 102705.1,
+          "HYDRO": 8335.0,
+          "NUCLEAR": 34467.6,
+          "OIL": 7283.2,
+          "OTHER": 2616.9
+        },
+        "count_by_fuel": {
+          "COAL": 91,
+          "GAS": 934,
+          "HYDRO": 287,
+          "NUCLEAR": 32,
+          "OIL": 365,
+          "OTHER": 635
+        },
+        "heat_rate_and_co2_cleaning": {
+          "imputed_hr": 128,
+          "clamped_hr": 316,
+          "imputed_co2": 125,
+          "clamped_co2": 174
+        }
+      },
+      "ercot": {
+        "n_generators": 1424,
+        "total_dispatchable_mw": 86855.1,
+        "capacity_by_fuel_mw": {
+          "COAL": 15601.3,
+          "GAS": 64128.9,
+          "HYDRO": 550.4,
+          "NUCLEAR": 5138.6,
+          "OIL": 243.5,
+          "OTHER": 1192.4
+        },
+        "count_by_fuel": {
+          "COAL": 26,
+          "GAS": 1057,
+          "HYDRO": 29,
+          "NUCLEAR": 4,
+          "OIL": 276,
+          "OTHER": 32
+        },
+        "heat_rate_and_co2_cleaning": {
+          "imputed_hr": 64,
+          "clamped_hr": 127,
+          "imputed_co2": 61,
+          "clamped_co2": 33
+        }
+      }
+    }
+  },
+  "eia930_2025": {
+    "sources": {
+      "eia930_2025_h1": {
+        "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2025_Jan_Jun.csv",
+        "bytes": 47565054,
+        "sha256": "fac4bb991dfa1dab3b4b35300ccab54ac99be13a40ce91954db8ddafb2816242",
+        "last_modified": "Wed, 23 Dec 2026 15:43:35 GMT"
+      },
+      "eia930_2025_h2": {
+        "url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2025_Jul_Dec.csv",
+        "bytes": 48256021,
+        "sha256": "1146158b972439db7c7f4cc7d0491e07644ddbf244d03b8ecb44cb2c833d10f1",
+        "last_modified": "Wed, 23 Dec 2026 15:43:41 GMT"
+      }
+    },
+    "hourly_summary": {
+      "pjm": {
+        "hours": 8760,
+        "interpolated_missing_demand_hours": 1,
+        "gross_demand_twh": 843.1941,
+        "peak_gross_demand_mw": 160560.0,
+        "wind_solar_twh": 56.7933,
+        "wind_solar_share_pct": 6.74,
+        "peak_net_demand_mw": 150466.0,
+        "mean_net_demand_mw": 89771.77
+      },
+      "ercot": {
+        "hours": 8760,
+        "interpolated_missing_demand_hours": 24,
+        "gross_demand_twh": 487.9146,
+        "peak_gross_demand_mw": 83597.0,
+        "wind_solar_twh": 182.2846,
+        "wind_solar_share_pct": 37.36,
+        "peak_net_demand_mw": 69167.0,
+        "mean_net_demand_mw": 34889.27
+      }
+    }
+  },
+  "files": {
+    "data/pjm_generators.csv": {
+      "bytes": 156825,
+      "sha256": "8867671bf22aa2a77fcb2a3fa4082a8c573fa8c1370c85b979b4902d3eef1cbf"
+    },
+    "data/pjm_hourly_2025.csv": {
+      "bytes": 438788,
+      "sha256": "bcb9d7126a06a786f7e115f24cfb309bddcdc826b464fad4105c6529651f5660"
+    },
+    "data/pjm_2025.bin": {
+      "bytes": 225032,
+      "sha256": "503609283e8436f2bd6da520ce6fdc34d57df5c689a01f499f7a8ae50540155f"
+    },
+    "data/ercot_generators.csv": {
+      "bytes": 91642,
+      "sha256": "2b01edef0a6cf356226a1aa05ccffb1d5c2dd91987b4f9afc32694a33e7cf163"
+    },
+    "data/ercot_hourly_2025.csv": {
+      "bytes": 448736,
+      "sha256": "a81f0af71506662cc6d677dd4a847a93a209cf90a503287a3a1c45416677034b"
+    },
+    "data/ercot_2025.bin": {
+      "bytes": 191912,
+      "sha256": "818b23ab78e4455e7a49ea89a67c992abd84341e0909035787a100785db817d5"
+    }
+  }
+}
