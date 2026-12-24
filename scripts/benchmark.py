@@ -2,11 +2,10 @@
 """Interleaved multi-rep benchmark & dynamic FP64 parity audit for meritorder-silicon.
 
 Compares four matched engines on two real 2025 US power-grid counterfactual workloads
-(PJM Interconnection: 2,344 generators x 8,760h x 217 scenarios = 1.90M market-hours;
-ERCOT Texas Grid:     1,424 generators x 8,760h x 217 scenarios = 1.90M market-hours):
+(PJM Interconnection and ERCOT Texas Grid; 8,760h x 217 scenarios = 1.90M market-hours each):
   1. dist/meritorder_arm64   (raw ARM64+NEON Mach-O, zero libc/libm, 64B cache-line UnitRec)
-  2. build/meritorder_c_simd (matched <arm_neon.h> C, -O3 -mcpu=native, same 64B UnitRec)
-  3. build/meritorder_c      (matched scalar C, -O3 -fno-tree-vectorize -fno-slp-vectorize)
+  2. build/meritorder_c_simd (matched <arm_neon.h> C, -O3 -mcpu=native, same 64B UnitRec + 4-way bsearch)
+  3. build/meritorder_c      (matched scalar C, -O3 -fno-tree-vectorize -fno-slp-vectorize, same 64B UnitRec + 4-way bsearch)
   4. Python NumPy Oracle     (independent vectorized NumPy mergesort + searchsorted)
 
 Records live CNTFRQ_EL0 per native binary, binary SHA-256 receipts, wall-clock
@@ -292,6 +291,7 @@ def benchmark_grid(
             "coal_gen_twh": [round(float(sc[a, b, 13]), 4) for a in range(n_tau)],
             "gas_gen_twh": [round(float(sc[a, b, 14]), 4) for a in range(n_tau)],
             "net_load_twh": [round(float(sc[a, b, 15]), 4) for a in range(n_tau)],
+            "total_unserved_loss_musd": [round(float(sc[a, b, 16]), 2) for a in range(n_tau)],
         }
 
     # Headline summary points (tau = 0, 25, 50, 100, 150) & shock comparison at tau = 0
@@ -362,7 +362,7 @@ def main() -> None:
     simd_bin = REPO_ROOT / "build" / "meritorder_c_simd"
     scalar_bin = REPO_ROOT / "build" / "meritorder_c"
 
-    print("Running interleaved benchmarks on PJM (2,344 gens x 8,760h x 217) and ERCOT (1,424 gens x 8,760h x 217)...")
+    print("Running interleaved benchmarks on PJM and ERCOT (8,760h x 217 scenarios = 1.90M market-hours each)...")
     pjm = benchmark_grid(
         "pjm", REPO_ROOT / "data" / "pjm_2025.bin", arm_bin, simd_bin, scalar_bin,
         args.warmup, args.native_reps, args.python_reps,

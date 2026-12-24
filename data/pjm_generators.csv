@@ -38,7 +38,6 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 960,7,North Ninth Street,IL,IC,GAS,3,3.8,10.665622,5.5,0.497201
 960,8,North Ninth Street,IL,IC,GAS,3,1.0,10.665622,5.5,0.497201
 960,9,North Ninth Street,IL,IC,GAS,3,3.5,10.665622,5.5,0.497201
-960,SOL1,North Ninth Street,IL,PV,GAS,3,0.3,10.665622,3.5,0.497201
 961,16,South Main Street,IL,IC,OIL,4,1.8,9.916045,6.0,0.668514
 961,17,South Main Street,IL,IC,OIL,4,1.8,9.916045,6.0,0.668514
 961,18,South Main Street,IL,IC,OIL,4,1.8,9.916045,6.0,0.668514
@@ -165,19 +164,19 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 2390,GT2,Sayreville,NJ,GT,GAS,3,53.0,9.402784,5.5,0.498536
 2390,GT3,Sayreville,NJ,GT,GAS,3,53.0,9.402784,5.5,0.498536
 2390,GT4,Sayreville,NJ,GT,GAS,3,53.0,9.402784,5.5,0.498536
-2393,4,Gilbert Generating Station,NJ,CT,GAS,3,54.0,14.733526,5.5,0.794441
-2393,5,Gilbert Generating Station,NJ,CT,GAS,3,54.0,14.733526,5.5,0.794441
-2393,6,Gilbert Generating Station,NJ,CT,GAS,3,54.0,14.733526,5.5,0.794441
-2393,7,Gilbert Generating Station,NJ,CT,GAS,3,54.0,14.733526,5.5,0.794441
+2393,4,Gilbert Generating Station,NJ,CT,GAS,3,54.0,14.733526,2.5,0.794441
+2393,5,Gilbert Generating Station,NJ,CT,GAS,3,54.0,14.733526,2.5,0.794441
+2393,6,Gilbert Generating Station,NJ,CT,GAS,3,54.0,14.733526,2.5,0.794441
+2393,7,Gilbert Generating Station,NJ,CT,GAS,3,54.0,14.733526,2.5,0.794441
 2393,8,Gilbert Generating Station,NJ,CA,GAS,3,135.0,14.733526,2.5,0.794441
 2393,9,Gilbert Generating Station,NJ,GT,GAS,3,161.0,14.733526,5.5,0.794441
-2398,1101,Bergen Generating Station,NJ,CT,GAS,3,112.5,7.850596,5.5,0.423716
-2398,1201,Bergen Generating Station,NJ,CT,GAS,3,112.5,7.850596,5.5,0.423716
-2398,1301,Bergen Generating Station,NJ,CT,GAS,3,112.5,7.850596,5.5,0.423716
-2398,1401,Bergen Generating Station,NJ,CT,GAS,3,112.5,7.850596,5.5,0.423716
+2398,1101,Bergen Generating Station,NJ,CT,GAS,3,112.5,7.850596,2.5,0.423716
+2398,1201,Bergen Generating Station,NJ,CT,GAS,3,112.5,7.850596,2.5,0.423716
+2398,1301,Bergen Generating Station,NJ,CT,GAS,3,112.5,7.850596,2.5,0.423716
+2398,1401,Bergen Generating Station,NJ,CT,GAS,3,112.5,7.850596,2.5,0.423716
 2398,1501,Bergen Generating Station,NJ,CA,GAS,3,325.2,7.850596,2.5,0.423716
-2398,2101,Bergen Generating Station,NJ,CT,GAS,3,183.6,7.850596,5.5,0.423716
-2398,2201,Bergen Generating Station,NJ,CT,GAS,3,183.6,7.850596,5.5,0.423716
+2398,2101,Bergen Generating Station,NJ,CT,GAS,3,183.6,7.850596,2.5,0.423716
+2398,2201,Bergen Generating Station,NJ,CT,GAS,3,183.6,7.850596,2.5,0.423716
 2398,2301,Bergen Generating Station,NJ,CA,GAS,3,258.4,7.850596,2.5,0.423716
 2399,121,Burlington Generating Station,NJ,GT,GAS,3,60.5,9.573156,5.5,0.519686
 2399,122,Burlington Generating Station,NJ,GT,GAS,3,60.5,9.573156,5.5,0.519686
@@ -194,18 +193,18 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 2404,N123,Kearny Generating Station,NJ,GT,GAS,3,60.5,11.929005,5.5,0.643459
 2404,N124,Kearny Generating Station,NJ,GT,GAS,3,60.5,11.929005,5.5,0.643459
 2406,1001,Linden Generating Station,NJ,CA,GAS,3,315.0,7.339772,2.5,0.396099
-2406,1101,Linden Generating Station,NJ,CT,GAS,3,181.4,7.339772,5.5,0.396099
-2406,1201,Linden Generating Station,NJ,CT,GAS,3,181.4,7.339772,5.5,0.396099
+2406,1101,Linden Generating Station,NJ,CT,GAS,3,181.4,7.339772,2.5,0.396099
+2406,1201,Linden Generating Station,NJ,CT,GAS,3,181.4,7.339772,2.5,0.396099
 2406,2001,Linden Generating Station,NJ,CA,GAS,3,315.0,7.339772,2.5,0.396099
-2406,2101,Linden Generating Station,NJ,CT,GAS,3,181.4,7.339772,5.5,0.396099
-2406,2201,Linden Generating Station,NJ,CT,GAS,3,181.4,7.339772,5.5,0.396099
+2406,2101,Linden Generating Station,NJ,CT,GAS,3,181.4,7.339772,2.5,0.396099
+2406,2201,Linden Generating Station,NJ,CT,GAS,3,181.4,7.339772,2.5,0.396099
 2406,5,Linden Generating Station,NJ,GT,GAS,3,96.1,7.339772,5.5,0.396099
 2406,6,Linden Generating Station,NJ,GT,GAS,3,96.1,7.339772,5.5,0.396099
 2406,7,Linden Generating Station,NJ,GT,GAS,3,96.1,7.339772,5.5,0.396099
 2406,8,Linden Generating Station,NJ,GT,GAS,3,96.1,7.339772,5.5,0.396099
 2410,1,Salem Generating Station,NJ,ST,NUCLEAR,0,1170.0,0.0,9.0,0.0
 2410,2,Salem Generating Station,NJ,ST,NUCLEAR,0,1170.0,0.0,9.0,0.0
-2411,701,Sewaren Generating Station,NJ,CT,GAS,3,365.5,6.941084,5.5,0.374526
+2411,701,Sewaren Generating Station,NJ,CT,GAS,3,365.5,6.941084,2.5,0.374526
 2411,702,Sewaren Generating Station,NJ,CA,GAS,3,244.0,6.941084,2.5,0.374526
 2434,11,Howard M Down,NJ,GT,GAS,3,68.2,10.181854,5.5,0.549238
 2756,1,Gaston,NC,HY,HYDRO,1,44.4,0.0,1.5,0.0
@@ -263,7 +262,6 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 2854,5,Yankee Street,OH,GT,GAS,3,17.5,15.807548,5.5,0.612757
 2854,6,Yankee Street,OH,GT,GAS,3,17.5,15.807548,5.5,0.612757
 2854,7,Yankee Street,OH,GT,GAS,3,17.5,15.807548,5.5,0.612757
-2854,YS1,Yankee Street,OH,PV,GAS,3,1.1,15.807548,3.5,0.612757
 2861,GT1,Niles,OH,GT,OIL,4,27.0,11.091273,6.0,0.801599
 2869,1A,West Lorain,OH,GT,OIL,4,65.3,12.240166,6.0,0.658933
 2869,1B,West Lorain,OH,GT,OIL,4,65.3,12.240166,6.0,0.658933
@@ -314,9 +312,9 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 2937,11,Piqua Power Plant,OH,GT,OIL,4,16.3,11.091273,6.0,0.801599
 2937,8,Piqua Power Plant,OH,GT,OIL,4,20.0,11.091273,6.0,0.801599
 3096,1A,Brunot Island Power Station,PA,GT,GAS,3,25.5,11.521856,5.5,0.621457
-3096,2A,Brunot Island Power Station,PA,CT,GAS,3,65.3,11.521856,5.5,0.621457
-3096,2B,Brunot Island Power Station,PA,CT,GAS,3,65.3,11.521856,5.5,0.621457
-3096,3,Brunot Island Power Station,PA,CT,GAS,3,65.3,11.521856,5.5,0.621457
+3096,2A,Brunot Island Power Station,PA,CT,GAS,3,65.3,11.521856,2.5,0.621457
+3096,2B,Brunot Island Power Station,PA,CT,GAS,3,65.3,11.521856,2.5,0.621457
+3096,3,Brunot Island Power Station,PA,CT,GAS,3,65.3,11.521856,2.5,0.621457
 3096,ST4,Brunot Island Power Station,PA,CA,GAS,3,144.0,11.521856,2.5,0.621457
 3109,1,Hamilton (PA),PA,GT,OIL,4,19.6,11.091273,6.0,0.801599
 3110,1,Hunterstown,PA,GT,GAS,3,20.0,15.606966,5.5,0.827481
@@ -395,14 +393,6 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 3163,1,Moser Generating Station,PA,GT,OIL,4,21.2,16.958798,6.0,1.256359
 3163,2,Moser Generating Station,PA,GT,OIL,4,21.2,16.958798,6.0,1.256359
 3163,3,Moser Generating Station,PA,GT,OIL,4,21.2,16.958798,6.0,1.256359
-3164,1,Muddy Run,PA,PS,HYDRO,1,134.0,0.0,1.5,0.0
-3164,2,Muddy Run,PA,PS,HYDRO,1,134.0,0.0,1.5,0.0
-3164,3,Muddy Run,PA,PS,HYDRO,1,134.0,0.0,1.5,0.0
-3164,4,Muddy Run,PA,PS,HYDRO,1,134.0,0.0,1.5,0.0
-3164,5,Muddy Run,PA,PS,HYDRO,1,134.0,0.0,1.5,0.0
-3164,6,Muddy Run,PA,PS,HYDRO,1,134.0,0.0,1.5,0.0
-3164,7,Muddy Run,PA,PS,HYDRO,1,134.0,0.0,1.5,0.0
-3164,8,Muddy Run,PA,PS,HYDRO,1,134.0,0.0,1.5,0.0
 3166,2,Peach Bottom,PA,ST,NUCLEAR,0,1499.4,0.0,9.0,0.0
 3166,3,Peach Bottom,PA,ST,NUCLEAR,0,1377.0,0.0,9.0,0.0
 3168,91,Richmond,PA,GT,OIL,4,65.8,13.091462,6.0,0.961616
@@ -428,8 +418,8 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 3175,8,Safe Harbor,PA,HY,HYDRO,1,37.5,0.0,1.5,0.0
 3175,9,Safe Harbor,PA,HY,HYDRO,1,37.5,0.0,1.5,0.0
 3176,3,Hunlock Creek Generating LLC,PA,CA,GAS,3,49.9,8.060603,2.5,0.43456
-3176,5,Hunlock Creek Generating LLC,PA,CT,GAS,3,48.0,8.060603,5.5,0.43456
-3176,6,Hunlock Creek Generating LLC,PA,CT,GAS,3,48.0,8.060603,5.5,0.43456
+3176,5,Hunlock Creek Generating LLC,PA,CT,GAS,3,48.0,8.060603,2.5,0.43456
+3176,6,Hunlock Creek Generating LLC,PA,CT,GAS,3,48.0,8.060603,2.5,0.43456
 3772,1,Buck Hydro,VA,HY,HYDRO,1,2.8,0.0,1.5,0.0
 3772,2,Buck Hydro,VA,HY,HYDRO,1,2.8,0.0,1.5,0.0
 3772,3,Buck Hydro,VA,HY,HYDRO,1,2.8,0.0,1.5,0.0
@@ -451,19 +441,16 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 3779,2,Reusens,VA,HY,HYDRO,1,2.5,0.0,1.5,0.0
 3779,3,Reusens,VA,HY,HYDRO,1,2.5,0.0,1.5,0.0
 3779,5,Reusens,VA,HY,HYDRO,1,2.5,0.0,1.5,0.0
-3780,1,Smith Mountain,VA,PS,HYDRO,1,66.0,0.0,1.5,0.0
 3780,2,Smith Mountain,VA,HY,HYDRO,1,150.1,0.0,1.5,0.0
-3780,3,Smith Mountain,VA,PS,HYDRO,1,115.3,0.0,1.5,0.0
 3780,4,Smith Mountain,VA,HY,HYDRO,1,150.1,0.0,1.5,0.0
-3780,5,Smith Mountain,VA,PS,HYDRO,1,66.0,0.0,1.5,0.0
 3789,1,Luray Hydro Station,VA,HY,HYDRO,1,0.6,0.0,1.5,0.0
 3789,2,Luray Hydro Station,VA,HY,HYDRO,1,0.4,0.0,1.5,0.0
 3789,3,Luray Hydro Station,VA,HY,HYDRO,1,0.6,0.0,1.5,0.0
 3790,1,Newport Hydro Station,VA,HY,HYDRO,1,0.4,0.0,1.5,0.0
 3790,2,Newport Hydro Station,VA,HY,HYDRO,1,0.4,0.0,1.5,0.0
 3790,3,Newport Hydro Station,VA,HY,HYDRO,1,0.6,0.0,1.5,0.0
-3797,CT7,Chesterfield Power Station,VA,CT,GAS,3,145.0,8.366151,5.5,0.529953
-3797,CT8,Chesterfield Power Station,VA,CT,GAS,3,148.0,8.366151,5.5,0.529953
+3797,CT7,Chesterfield Power Station,VA,CT,GAS,3,145.0,8.366151,2.5,0.529953
+3797,CT8,Chesterfield Power Station,VA,CT,GAS,3,148.0,8.366151,2.5,0.529953
 3797,CW7,Chesterfield Power Station,VA,CA,GAS,3,74.4,8.366151,2.5,0.529953
 3797,CW8,Chesterfield Power Station,VA,CA,GAS,3,79.2,8.366151,2.5,0.529953
 3798,1,Cushaw,VA,HY,HYDRO,1,1.5,0.0,1.5,0.0
@@ -482,8 +469,8 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 3803,6,Chesapeake,VA,GT,OIL,4,16.3,18.0,6.0,1.4
 3803,GT1,Chesapeake,VA,GT,OIL,4,18.5,18.0,6.0,1.4
 3803,GT4,Chesapeake,VA,GT,OIL,4,16.3,18.0,6.0,1.4
-3804,6A,Possum Point Power Station,VA,CT,GAS,3,174.0,7.321392,5.5,0.394718
-3804,6B,Possum Point Power Station,VA,CT,GAS,3,174.0,7.321392,5.5,0.394718
+3804,6A,Possum Point Power Station,VA,CT,GAS,3,174.0,7.321392,2.5,0.394718
+3804,6B,Possum Point Power Station,VA,CT,GAS,3,174.0,7.321392,2.5,0.394718
 3804,6ST,Possum Point Power Station,VA,CA,GAS,3,265.0,7.321392,2.5,0.394718
 3804,GT1,Possum Point Power Station,VA,GT,GAS,3,16.0,7.321392,5.5,0.394718
 3804,GT2,Possum Point Power Station,VA,GT,GAS,3,16.0,7.321392,5.5,0.394718
@@ -568,15 +555,9 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 6149,1,Davis Besse,OH,ST,NUCLEAR,0,925.2,0.0,9.0,0.0
 6166,1,Rockport,IN,ST,COAL,2,1300.0,13.041645,4.5,1.232752
 6166,2,Rockport,IN,ST,COAL,2,1300.0,13.041645,4.5,1.232752
-6167,1,Bath County,VA,PS,HYDRO,1,477.0,0.0,1.5,0.0
-6167,2,Bath County,VA,PS,HYDRO,1,477.0,0.0,1.5,0.0
-6167,3,Bath County,VA,PS,HYDRO,1,477.0,0.0,1.5,0.0
-6167,4,Bath County,VA,PS,HYDRO,1,477.0,0.0,1.5,0.0
-6167,5,Bath County,VA,PS,HYDRO,1,477.0,0.0,1.5,0.0
-6167,6,Bath County,VA,PS,HYDRO,1,477.0,0.0,1.5,0.0
 6168,1,North Anna,VA,ST,NUCLEAR,0,979.7,0.0,9.0,0.0
 6168,2,North Anna,VA,ST,NUCLEAR,0,979.7,0.0,9.0,0.0
-6168,HC1,North Anna,VA,HY,NUCLEAR,0,1.0,0.0,9.0,0.0
+6168,HC1,North Anna,VA,HY,HYDRO,1,1.0,0.0,1.5,0.0
 6171,1,Laurel Dam,KY,HY,HYDRO,1,70.0,0.0,1.5,0.0
 6264,1,Mountaineer (1301),WV,ST,COAL,2,1300.0,10.408322,4.5,0.967934
 6377,1,Ocracoke Hybrid,NC,IC,OIL,4,3.0,11.091273,6.0,0.801599
@@ -584,9 +565,6 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 6390,6,Tangier,VA,IC,OIL,4,1.2,10.875,6.0,0.805663
 6391,2,Smith Island,MD,IC,OIL,4,0.5,11.139241,6.0,0.825228
 6391,4,Smith Island,MD,IC,OIL,4,1.0,11.139241,6.0,0.825228
-6522,1,Yards Creek Energy,NJ,PS,HYDRO,1,151.0,0.0,1.5,0.0
-6522,2,Yards Creek Energy,NJ,PS,HYDRO,1,151.0,0.0,1.5,0.0
-6522,3,Yards Creek Energy,NJ,PS,HYDRO,1,151.0,0.0,1.5,0.0
 6543,1,Dam No. 4 Hydro Station,WV,HY,HYDRO,1,0.5,0.0,1.5,0.0
 6543,2,Dam No. 4 Hydro Station,WV,HY,HYDRO,1,0.5,0.0,1.5,0.0
 6543,3,Dam No. 4 Hydro Station,WV,HY,HYDRO,1,0.9,0.0,1.5,0.0
@@ -621,13 +599,13 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 7128,2,William F Matson Generating Station,PA,HY,HYDRO,1,14.7,0.0,1.5,0.0
 7138,1,Forked River Power,NJ,GT,OIL,4,38.4,18.0,6.0,1.4
 7138,2,Forked River Power,NJ,GT,OIL,4,38.4,18.0,6.0,1.4
-7153,HR1,Hay Road,DE,CT,GAS,3,103.5,8.651472,5.5,0.466487
-7153,HR2,Hay Road,DE,CT,GAS,3,103.5,8.651472,5.5,0.466487
-7153,HR3,Hay Road,DE,CT,GAS,3,122.0,8.651472,5.5,0.466487
+7153,HR1,Hay Road,DE,CT,GAS,3,103.5,8.651472,2.5,0.466487
+7153,HR2,Hay Road,DE,CT,GAS,3,103.5,8.651472,2.5,0.466487
+7153,HR3,Hay Road,DE,CT,GAS,3,122.0,8.651472,2.5,0.466487
 7153,HR4,Hay Road,DE,CA,GAS,3,207.0,8.651472,2.5,0.466487
-7153,HR5,Hay Road,DE,CT,GAS,3,122.4,8.651472,5.5,0.466487
-7153,HR6,Hay Road,DE,CT,GAS,3,122.4,8.651472,5.5,0.466487
-7153,HR7,Hay Road,DE,CT,GAS,3,122.4,8.651472,5.5,0.466487
+7153,HR5,Hay Road,DE,CT,GAS,3,122.4,8.651472,2.5,0.466487
+7153,HR6,Hay Road,DE,CT,GAS,3,122.4,8.651472,2.5,0.466487
+7153,HR7,Hay Road,DE,CT,GAS,3,122.4,8.651472,2.5,0.466487
 7153,HR8,Hay Road,DE,CA,GAS,3,195.0,8.651472,2.5,0.466487
 7158,GT1,Woodsdale,OH,GT,GAS,3,95.3,16.5,5.5,1.091917
 7158,GT2,Woodsdale,OH,GT,GAS,3,95.3,16.5,5.5,1.091917
@@ -772,18 +750,16 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 8012,42,Croydon Generating Station,PA,GT,OIL,4,68.3,15.84094,6.0,1.164038
 8102,1,Gen J M Gavin,OH,ST,COAL,2,1300.0,10.592598,4.5,0.985732
 8102,2,Gen J M Gavin,OH,ST,COAL,2,1300.0,10.592598,4.5,0.985732
-8225,1,Seneca Generation LLC,PA,PS,HYDRO,1,205.9,0.0,1.5,0.0
-8225,2,Seneca Generation LLC,PA,PS,HYDRO,1,205.9,0.0,1.5,0.0
 8225,3,Seneca Generation LLC,PA,HY,HYDRO,1,26.1,0.0,1.5,0.0
 10017,GEN9,RockTenn West Point Mill,VA,ST,OTHER,5,10.0,7.0,5.0,0.0
 10017,GN10,RockTenn West Point Mill,VA,ST,OTHER,5,25.0,7.0,5.0,0.0
 10017,GN11,RockTenn West Point Mill,VA,ST,OTHER,5,15.0,7.0,5.0,0.0
 10017,GN12,RockTenn West Point Mill,VA,ST,OTHER,5,46.0,7.0,5.0,0.0
 10030,COG1,Energy Center Dover LLC,DE,CA,GAS,3,18.0,6.987191,2.5,0.377001
-10030,KD-1,Energy Center Dover LLC,DE,CT,GAS,3,50.0,6.987191,5.5,0.377001
+10030,KD-1,Energy Center Dover LLC,DE,CT,GAS,3,50.0,6.987191,2.5,0.377001
 10030,KD-2,Energy Center Dover LLC,DE,GT,GAS,3,50.0,6.987191,5.5,0.377001
 10058,REGN,General Electric Diesel Engine Plant,PA,IC,OIL,4,4.4,18.0,6.0,1.4
-10061,GEN1,"Mars Wrigley Confectionery US, LLC",NJ,CT,GAS,3,10.9,6.717483,5.5,0.356161
+10061,GEN1,"Mars Wrigley Confectionery US, LLC",NJ,CT,GAS,3,10.9,6.717483,2.5,0.356161
 10061,GEN2,"Mars Wrigley Confectionery US, LLC",NJ,CA,GAS,3,1.4,6.717483,2.5,0.356161
 10113,GEN1,Gilberton Power Company,PA,ST,COAL,2,88.4,12.100127,4.5,1.270388
 10118,GEN3,Harrisburg Facility,PA,ST,OTHER,5,24.1,7.0,5.0,0.301817
@@ -803,15 +779,14 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 10155,1,Brasfield,VA,HY,HYDRO,1,2.9,0.0,1.5,0.0
 10224,GEN9,Merck Rahway Power Plant,NJ,ST,GAS,3,10.8,5.8,3.5,0.292222
 10224,GEN9A,Merck Rahway Power Plant,NJ,ST,GAS,3,4.5,5.8,3.5,0.292222
-10224,SOLAR,Merck Rahway Power Plant,NJ,PV,GAS,3,0.5,5.8,3.5,0.292222
 10244,T-11,Pixelle Specialty Solutions LLC,OH,ST,GAS,3,24.0,5.8,3.5,0.28
 10244,T-12,Pixelle Specialty Solutions LLC,OH,ST,GAS,3,31.0,5.8,3.5,0.28
 10244,T-13,Pixelle Specialty Solutions LLC,OH,ST,GAS,3,27.2,5.8,3.5,0.28
 10285,GEN1,Townsend Hydro,PA,HY,HYDRO,1,2.6,0.0,1.5,0.0
 10285,GEN2,Townsend Hydro,PA,HY,HYDRO,1,2.6,0.0,1.5,0.0
 10302,GEN3,Juniata Locomotive Shop,PA,GT,GAS,3,1.5,9.402784,5.5,0.498536
-10308,CT1,Sayreville Power LP,NJ,CT,GAS,3,143.4,8.677533,5.5,0.467832
-10308,CT2,Sayreville Power LP,NJ,CT,GAS,3,143.4,8.677533,5.5,0.467832
+10308,CT1,Sayreville Power LP,NJ,CT,GAS,3,143.4,8.677533,2.5,0.467832
+10308,CT2,Sayreville Power LP,NJ,CT,GAS,3,143.4,8.677533,2.5,0.467832
 10308,ST1,Sayreville Power LP,NJ,CA,GAS,3,143.4,8.677533,2.5,0.467832
 10343,TG1,Foster Wheeler Mt Carmel Cogen,PA,ST,COAL,2,47.3,14.464277,4.5,1.381578
 10398,GENB,Cleveland Works,OH,ST,OTHER,5,10.0,7.0,5.0,1.2
@@ -824,9 +799,9 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 10603,GEN1,Ebensburg Power Company,PA,ST,COAL,2,57.6,14.455934,4.5,1.382926
 10629,GEN1,Wheelabrator Baltimore Refuse,MD,ST,OTHER,5,60.2,8.429257,5.0,0.420496
 10629,GEN2,Wheelabrator Baltimore Refuse,MD,ST,OTHER,5,4.3,8.429257,5.0,0.420496
-10633,GT1,Hopewell Cogeneration Facility,VA,CT,GAS,3,101.0,7.696335,5.5,0.414987
-10633,GT2,Hopewell Cogeneration Facility,VA,CT,GAS,3,101.0,7.696335,5.5,0.414987
-10633,GT3,Hopewell Cogeneration Facility,VA,CT,GAS,3,101.0,7.696335,5.5,0.414987
+10633,GT1,Hopewell Cogeneration Facility,VA,CT,GAS,3,101.0,7.696335,2.5,0.414987
+10633,GT2,Hopewell Cogeneration Facility,VA,CT,GAS,3,101.0,7.696335,2.5,0.414987
+10633,GT3,Hopewell Cogeneration Facility,VA,CT,GAS,3,101.0,7.696335,2.5,0.414987
 10633,ST1,Hopewell Cogeneration Facility,VA,CA,GAS,3,96.0,7.696335,2.5,0.414987
 10643,GEN1,Covanta Essex Company,NJ,ST,OTHER,5,34.9,18.0,5.0,1.083949
 10643,GEN2,Covanta Essex Company,NJ,ST,OTHER,5,34.9,18.0,5.0,1.083949
@@ -838,7 +813,7 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 10693,1147,Eastern Correctional Institute,MD,ST,OTHER,5,1.9,7.0,5.0,0.029308
 10693,1148,Eastern Correctional Institute,MD,ST,OTHER,5,1.9,7.0,5.0,0.029308
 10746,GEN1,Covanta Delaware Valley,PA,ST,OTHER,5,90.0,18.0,5.0,0.998539
-10751,GEN1,"Camden Plant Holding, LLC",NJ,CT,GAS,3,95.2,9.772334,5.5,0.526858
+10751,GEN1,"Camden Plant Holding, LLC",NJ,CT,GAS,3,95.2,9.772334,2.5,0.526858
 10751,GEN2,"Camden Plant Holding, LLC",NJ,CA,GAS,3,77.7,9.772334,2.5,0.526858
 10771,1,Hopewell Power Station,VA,ST,OTHER,5,71.1,15.086928,5.0,0.0
 10773,1,Altavista Power Station,VA,ST,OTHER,5,71.1,14.763954,5.0,0.0
@@ -847,7 +822,7 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 10798,GEN2,Fries Hydroelectric Project,VA,HY,HYDRO,1,0.8,0.0,1.5,0.0
 10798,GEN3,Fries Hydroelectric Project,VA,HY,HYDRO,1,0.2,0.0,1.5,0.0
 10798,GEN4,Fries Hydroelectric Project,VA,HY,HYDRO,1,2.4,0.0,1.5,0.0
-10805,GEN1,"E F Kenilworth, Inc.",NJ,CT,GAS,3,22.0,7.078947,5.5,0.28
+10805,GEN1,"E F Kenilworth, Inc.",NJ,CT,GAS,3,22.0,7.078947,2.5,0.28
 10805,GEN2,"E F Kenilworth, Inc.",NJ,CA,GAS,3,6.8,7.078947,2.5,0.28
 50010,GEN1,Glen Ferris Hydro,WV,HY,HYDRO,1,0.4,0.0,1.5,0.0
 50010,GEN2,Glen Ferris Hydro,WV,HY,HYDRO,1,0.4,0.0,1.5,0.0
@@ -879,7 +854,7 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 50279,GEN6,PEI Power Corporation,PA,GT,GAS,3,4.6,7.817881,5.5,0.362621
 50279,Gen2,PEI Power Corporation,PA,GT,GAS,3,60.5,7.817881,5.5,0.362621
 50316,3516,Bunge North America East LLC,IN,ST,GAS,3,2.0,5.8,3.5,0.301542
-50326,AT1,Nalco,IL,CT,GAS,3,4.0,5.8,5.5,0.294559
+50326,AT1,Nalco,IL,CT,GAS,3,4.0,5.8,2.5,0.294559
 50366,GEN1,University of Notre Dame,IN,ST,GAS,3,3.0,5.8,3.5,0.299086
 50366,GEN2,University of Notre Dame,IN,ST,GAS,3,1.7,5.8,3.5,0.299086
 50366,GEN5,University of Notre Dame,IN,ST,GAS,3,2.0,5.8,3.5,0.299086
@@ -895,9 +870,9 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 50397,GEN4,Pixelle Specialty Solutions,PA,ST,OTHER,5,7.5,7.0,5.0,0.145317
 50397,GEN5,Pixelle Specialty Solutions,PA,ST,OTHER,5,45.9,7.0,5.0,0.145317
 50397,GEN6,Pixelle Specialty Solutions,PA,ST,OTHER,5,39.1,7.0,5.0,0.145317
-50410,6,Chester Operations,PA,CT,GAS,3,17.3,5.8,5.5,0.28
+50410,6,Chester Operations,PA,CT,GAS,3,17.3,5.8,2.5,0.28
 50410,6A,Chester Operations,PA,CA,GAS,3,17.3,5.8,2.5,0.28
-50410,7,Chester Operations,PA,CT,GAS,3,17.3,5.8,5.5,0.28
+50410,7,Chester Operations,PA,CT,GAS,3,17.3,5.8,2.5,0.28
 50410,7A,Chester Operations,PA,CA,GAS,3,17.3,5.8,2.5,0.28
 50411,GEN1,Rutgers Biomedical and Health Cogen,NJ,GT,GAS,3,3.5,5.8,5.5,0.296329
 50411,GEN2,Rutgers Biomedical and Health Cogen,NJ,GT,GAS,3,3.5,5.8,5.5,0.296329
@@ -906,8 +881,8 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 50463,GEN1,Procter & Gamble Paper Products,PA,GT,GAS,3,53.6,5.8,5.5,0.28
 50463,GEN2,Procter & Gamble Paper Products,PA,ST,GAS,3,2.6,5.8,3.5,0.28
 50463,GEN3,Procter & Gamble Paper Products,PA,GT,GAS,3,64.0,5.8,5.5,0.28
-50479,BHG1,"GP Big Island, LLC",VA,HY,GAS,3,0.2,5.8,3.5,0.28
-50479,BHG2,"GP Big Island, LLC",VA,HY,GAS,3,0.2,5.8,3.5,0.28
+50479,BHG1,"GP Big Island, LLC",VA,HY,HYDRO,1,0.2,0.0,1.5,0.0
+50479,BHG2,"GP Big Island, LLC",VA,HY,HYDRO,1,0.2,0.0,1.5,0.0
 50479,GEN1,"GP Big Island, LLC",VA,ST,GAS,3,7.5,5.8,3.5,0.28
 50481,TG10,Eastman Chemical Company,TN,ST,OTHER,5,6.0,7.0,5.0,0.0
 50481,TG11,Eastman Chemical Company,TN,ST,OTHER,5,6.0,7.0,5.0,0.0
@@ -934,8 +909,8 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 50555,GEN1,Rosemary Power Station,NC,CT,OIL,4,86.0,11.459784,6.0,0.84287
 50555,GEN2,Rosemary Power Station,NC,CT,OIL,4,40.0,11.459784,6.0,0.84287
 50555,GEN3,Rosemary Power Station,NC,CA,OIL,4,54.0,11.459784,6.0,0.84287
-50561,GTG1,Eagle Point Power Generation,NJ,CT,GAS,3,90.0,8.570094,5.5,0.46218
-50561,GTG2,Eagle Point Power Generation,NJ,CT,GAS,3,90.0,8.570094,5.5,0.46218
+50561,GTG1,Eagle Point Power Generation,NJ,CT,GAS,3,90.0,8.570094,2.5,0.46218
+50561,GTG2,Eagle Point Power Generation,NJ,CT,GAS,3,90.0,8.570094,2.5,0.46218
 50561,STG1,Eagle Point Power Generation,NJ,CA,GAS,3,45.0,8.570094,2.5,0.46218
 50561,STG2,Eagle Point Power Generation,NJ,CA,GAS,3,26.8,8.570094,2.5,0.46218
 50563,GEN1,Settlers Hill Gas Recovery,IL,GT,OTHER,5,3.0,18.0,5.0,0.0
@@ -961,8 +936,8 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 50732,GEN2,US Steel (Edgar Thomson),PA,ST,OTHER,5,25.0,7.0,5.0,0.0
 50732,GEN3,US Steel (Edgar Thomson),PA,ST,OTHER,5,2.5,7.0,5.0,0.0
 50776,GEN1,Panther Creek Energy Facility,PA,ST,COAL,2,94.0,14.671891,4.5,0.65
-50799,GEN1,"EFS Parlin Holdings, LLC",NJ,CT,GAS,3,45.9,10.227937,5.5,0.551354
-50799,GEN2,"EFS Parlin Holdings, LLC",NJ,CT,GAS,3,45.9,10.227937,5.5,0.551354
+50799,GEN1,"EFS Parlin Holdings, LLC",NJ,CT,GAS,3,45.9,10.227937,2.5,0.551354
+50799,GEN2,"EFS Parlin Holdings, LLC",NJ,CT,GAS,3,45.9,10.227937,2.5,0.551354
 50799,GEN3,"EFS Parlin Holdings, LLC",NJ,CA,GAS,3,21.6,10.227937,2.5,0.551354
 50799,GEN4,"EFS Parlin Holdings, LLC",NJ,CA,GAS,3,21.6,10.227937,2.5,0.551354
 50813,GEN1,Hopewell Mill,VA,ST,OTHER,5,47.6,7.113056,5.0,0.142027
@@ -984,11 +959,11 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 50960,GEN1,Union County Resource Recovery,NJ,ST,OTHER,5,45.0,18.0,5.0,0.910937
 50965,GEN1,Toledo Ref Power Recovery Train,OH,OT,OIL,4,6.0,7.5,6.0,0.582375
 50974,GEN1,Scrubgrass Generating Plant,PA,ST,COAL,2,94.7,16.0,4.5,1.5
-52019,GEN1,Doswell Limited Partnership,VA,CT,GAS,3,122.0,9.026558,5.5,0.486725
-52019,GEN2,Doswell Limited Partnership,VA,CT,GAS,3,122.0,9.026558,5.5,0.486725
+52019,GEN1,Doswell Limited Partnership,VA,CT,GAS,3,122.0,9.026558,2.5,0.486725
+52019,GEN2,Doswell Limited Partnership,VA,CT,GAS,3,122.0,9.026558,2.5,0.486725
 52019,GEN3,Doswell Limited Partnership,VA,CA,GAS,3,132.0,9.026558,2.5,0.486725
-52019,GEN4,Doswell Limited Partnership,VA,CT,GAS,3,122.0,9.026558,5.5,0.486725
-52019,GEN5,Doswell Limited Partnership,VA,CT,GAS,3,122.0,9.026558,5.5,0.486725
+52019,GEN4,Doswell Limited Partnership,VA,CT,GAS,3,122.0,9.026558,2.5,0.486725
+52019,GEN5,Doswell Limited Partnership,VA,CT,GAS,3,122.0,9.026558,2.5,0.486725
 52019,GEN6,Doswell Limited Partnership,VA,CA,GAS,3,132.0,9.026558,2.5,0.486725
 52019,GEN7,Doswell Limited Partnership,VA,GT,GAS,3,187.0,9.026558,5.5,0.486725
 52019,GEN8,Doswell Limited Partnership,VA,GT,GAS,3,187.0,9.026558,5.5,0.486725
@@ -1032,7 +1007,7 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 54207,GEN1,Clevelandcliffs Warren,OH,ST,COAL,2,3.0,7.5,4.5,0.65
 54207,GEN3,Clevelandcliffs Warren,OH,ST,COAL,2,10.0,7.5,4.5,0.65
 54250,001,Newman (PA),PA,ST,GAS,3,1.8,5.8,3.5,0.293371
-54333,G001,Bucknell University,PA,CT,GAS,3,4.7,5.8,5.5,0.281357
+54333,G001,Bucknell University,PA,CT,GAS,3,4.7,5.8,2.5,0.281357
 54333,G502,Bucknell University,PA,CA,GAS,3,1.2,5.8,2.5,0.281357
 54335,GEN2,Morton Salt Rittman,OH,ST,GAS,3,2.5,5.8,3.5,0.297414
 54523,GEN1,Hoffer Plastics,IL,IC,GAS,3,0.8,13.557799,5.5,0.718835
@@ -1059,7 +1034,6 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 54569,COG5,Bayville Central Facility,NJ,IC,OIL,4,1.5,7.5,6.0,0.5
 54569,COG6,Bayville Central Facility,NJ,IC,OIL,4,1.5,7.5,6.0,0.5
 54569,COG7,Bayville Central Facility,NJ,IC,OIL,4,1.5,7.5,6.0,0.5
-54569,CPV1,Bayville Central Facility,NJ,PV,OIL,4,0.2,7.5,6.0,0.5
 54625,TGI,Covanta Plymouth Renewable Energy,PA,ST,OTHER,5,32.1,18.0,5.0,0.958865
 54634,SNCP,St. Nicholas Cogeneration Project,PA,ST,COAL,2,99.2,14.82347,4.5,1.5
 54638,PT1,"Domtar Paper Company, LLC",PA,ST,GAS,3,54.0,7.887391,3.5,0.28
@@ -1116,11 +1090,11 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 54795,GEN2,"American Sugar Refining, Inc.",MD,ST,GAS,3,2.5,5.8,3.5,0.28
 54795,GEN4,"American Sugar Refining, Inc.",MD,ST,GAS,3,10.0,5.8,3.5,0.28
 54829,GEN1,Bristol Myers Squibb New Brunswick,NJ,GT,GAS,3,9.5,5.8,5.5,0.285555
-54832,1,Brandywine Power Facility,MD,CT,GAS,3,98.7,8.468866,5.5,0.456994
-54832,2,Brandywine Power Facility,MD,CT,GAS,3,98.7,8.468866,5.5,0.456994
+54832,1,Brandywine Power Facility,MD,CT,GAS,3,98.7,8.468866,2.5,0.456994
+54832,2,Brandywine Power Facility,MD,CT,GAS,3,98.7,8.468866,2.5,0.456994
 54832,3,Brandywine Power Facility,MD,CA,GAS,3,91.4,8.468866,2.5,0.456994
-54844,GOR1,Gordonsville Power Station,VA,CT,GAS,3,97.2,8.426023,5.5,0.454586
-54844,GOR2,Gordonsville Power Station,VA,CT,GAS,3,97.2,8.426023,5.5,0.454586
+54844,GOR1,Gordonsville Power Station,VA,CT,GAS,3,97.2,8.426023,2.5,0.454586
+54844,GOR2,Gordonsville Power Station,VA,CT,GAS,3,97.2,8.426023,2.5,0.454586
 54844,GOR3,Gordonsville Power Station,VA,CA,GAS,3,53.0,8.426023,2.5,0.454586
 54844,GOR4,Gordonsville Power Station,VA,CA,GAS,3,53.0,8.426023,2.5,0.454586
 54850,01,Cox Waste to Energy,KY,ST,OTHER,5,4.0,7.0,5.0,0.0
@@ -1168,23 +1142,23 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 55110,CT6,Madison Generating Station,OH,GT,GAS,3,86.5,12.668258,5.5,0.682974
 55110,CT7,Madison Generating Station,OH,GT,GAS,3,86.5,12.668258,5.5,0.682974
 55110,CT8,Madison Generating Station,OH,GT,GAS,3,86.5,12.668258,5.5,0.682974
-55131,CTG1,Kendall Energy Facility,IL,CT,GAS,3,180.0,7.567565,5.5,0.407988
-55131,CTG2,Kendall Energy Facility,IL,CT,GAS,3,180.0,7.567565,5.5,0.407988
-55131,CTG3,Kendall Energy Facility,IL,CT,GAS,3,180.0,7.567565,5.5,0.407988
-55131,CTG4,Kendall Energy Facility,IL,CT,GAS,3,180.0,7.567565,5.5,0.407988
+55131,CTG1,Kendall Energy Facility,IL,CT,GAS,3,180.0,7.567565,2.5,0.407988
+55131,CTG2,Kendall Energy Facility,IL,CT,GAS,3,180.0,7.567565,2.5,0.407988
+55131,CTG3,Kendall Energy Facility,IL,CT,GAS,3,180.0,7.567565,2.5,0.407988
+55131,CTG4,Kendall Energy Facility,IL,CT,GAS,3,180.0,7.567565,2.5,0.407988
 55131,STG1,Kendall Energy Facility,IL,CA,GAS,3,134.0,7.567565,2.5,0.407988
 55131,STG2,Kendall Energy Facility,IL,CA,GAS,3,134.0,7.567565,2.5,0.407988
 55131,STG3,Kendall Energy Facility,IL,CA,GAS,3,134.0,7.567565,2.5,0.407988
 55131,STG4,Kendall Energy Facility,IL,CA,GAS,3,134.0,7.567565,2.5,0.407988
-55183,CT1,Nelson Energy Center,IL,CT,GAS,3,181.9,7.168023,5.5,0.386447
-55183,CT2,Nelson Energy Center,IL,CT,GAS,3,179.4,7.168023,5.5,0.386447
+55183,CT1,Nelson Energy Center,IL,CT,GAS,3,181.9,7.168023,2.5,0.386447
+55183,CT2,Nelson Energy Center,IL,CT,GAS,3,179.4,7.168023,2.5,0.386447
 55183,ST1,Nelson Energy Center,IL,CA,GAS,3,133.1,7.168023,2.5,0.386447
 55183,ST2,Nelson Energy Center,IL,CA,GAS,3,133.1,7.168023,2.5,0.386447
-55188,PT11,Cordova Energy Company,IL,CT,GAS,3,210.0,7.016906,5.5,0.378315
-55188,PT21,Cordova Energy Company,IL,CT,GAS,3,210.0,7.016906,5.5,0.378315
+55188,PT11,Cordova Energy Company,IL,CT,GAS,3,210.0,7.016906,2.5,0.378315
+55188,PT21,Cordova Energy Company,IL,CT,GAS,3,210.0,7.016906,2.5,0.378315
 55188,PT31,Cordova Energy Company,IL,CA,GAS,3,191.2,7.016906,2.5,0.378315
-55193,CTG1,Ontelaunee Energy Center,PA,CT,GAS,3,250.0,7.014599,5.5,0.378177
-55193,CTG2,Ontelaunee Energy Center,PA,CT,GAS,3,250.0,7.014599,5.5,0.378177
+55193,CTG1,Ontelaunee Energy Center,PA,CT,GAS,3,250.0,7.014599,2.5,0.378177
+55193,CTG2,Ontelaunee Energy Center,PA,CT,GAS,3,250.0,7.014599,2.5,0.378177
 55193,STG,Ontelaunee Energy Center,PA,CA,GAS,3,228.0,7.014599,2.5,0.378177
 55196,UNT1,Springdale Generating Station (55196),PA,GT,GAS,3,43.8,10.333882,5.5,0.557121
 55196,UNT2,Springdale Generating Station (55196),PA,GT,GAS,3,43.8,10.333882,5.5,0.557121
@@ -1203,9 +1177,9 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 55199,GT8,Elwood Energy Facility,IL,GT,GAS,3,192.0,11.016947,5.5,0.593935
 55199,GT9,Elwood Energy Facility,IL,GT,GAS,3,192.0,11.016947,5.5,0.593935
 55216,STG1,"Morris Cogeneration, LLC",IL,CA,GAS,3,82.9,6.340638,2.5,0.28
-55216,UNT1,"Morris Cogeneration, LLC",IL,CT,GAS,3,45.3,6.340638,5.5,0.28
-55216,UNT2,"Morris Cogeneration, LLC",IL,CT,GAS,3,45.3,6.340638,5.5,0.28
-55216,UNT3,"Morris Cogeneration, LLC",IL,CT,GAS,3,45.3,6.340638,5.5,0.28
+55216,UNT1,"Morris Cogeneration, LLC",IL,CT,GAS,3,45.3,6.340638,2.5,0.28
+55216,UNT2,"Morris Cogeneration, LLC",IL,CT,GAS,3,45.3,6.340638,2.5,0.28
+55216,UNT3,"Morris Cogeneration, LLC",IL,CT,GAS,3,45.3,6.340638,2.5,0.28
 55222,CTG1,Lincoln Generating Facility,IL,GT,GAS,3,86.5,14.357272,5.5,0.774
 55222,CTG2,Lincoln Generating Facility,IL,GT,GAS,3,86.5,14.357272,5.5,0.774
 55222,CTG3,Lincoln Generating Facility,IL,GT,GAS,3,86.5,14.357272,5.5,0.774
@@ -1218,8 +1192,8 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 55228,GT2,Greenville Electric Gen Station,OH,GT,GAS,3,59.0,11.333746,5.5,0.607039
 55228,GT3,Greenville Electric Gen Station,OH,GT,GAS,3,59.0,11.333746,5.5,0.607039
 55228,GT4,Greenville Electric Gen Station,OH,GT,GAS,3,59.0,11.333746,5.5,0.607039
-55231,GTG1,Liberty Electric Power Plant,PA,CT,GAS,3,186.0,7.380546,5.5,0.3979
-55231,GTG2,Liberty Electric Power Plant,PA,CT,GAS,3,186.0,7.380546,5.5,0.3979
+55231,GTG1,Liberty Electric Power Plant,PA,CT,GAS,3,186.0,7.380546,2.5,0.3979
+55231,GTG2,Liberty Electric Power Plant,PA,CT,GAS,3,186.0,7.380546,2.5,0.3979
 55231,STG,Liberty Electric Power Plant,PA,CA,GAS,3,242.0,7.380546,2.5,0.3979
 55233,GT01,Handsome Lake Energy,PA,GT,GAS,3,58.9,9.945497,5.5,0.532738
 55233,GT02,Handsome Lake Energy,PA,GT,GAS,3,58.9,9.945497,5.5,0.532738
@@ -1236,9 +1210,9 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 55236,CT8,"Lee County Generating Station, LLC",IL,GT,GAS,3,86.5,14.199555,5.5,0.76552
 55238,0001,Rockford Energy Center,IL,GT,GAS,3,158.0,10.387388,5.5,0.560018
 55238,0002,Rockford Energy Center,IL,GT,GAS,3,158.0,10.387388,5.5,0.560018
-55239,0001,"Red Oak Power, LLC",NJ,CT,GAS,3,180.2,7.226425,5.5,0.389597
-55239,0002,"Red Oak Power, LLC",NJ,CT,GAS,3,180.2,7.226425,5.5,0.389597
-55239,0003,"Red Oak Power, LLC",NJ,CT,GAS,3,180.2,7.226425,5.5,0.389597
+55239,0001,"Red Oak Power, LLC",NJ,CT,GAS,3,180.2,7.226425,2.5,0.389597
+55239,0002,"Red Oak Power, LLC",NJ,CT,GAS,3,180.2,7.226425,2.5,0.389597
+55239,0003,"Red Oak Power, LLC",NJ,CT,GAS,3,180.2,7.226425,2.5,0.389597
 55239,0004,"Red Oak Power, LLC",NJ,CA,GAS,3,280.5,7.226425,2.5,0.389597
 55247,GT1,Darby Electric Generating Station,OH,GT,GAS,3,94.0,6.652584,5.5,0.359078
 55247,GT2,Darby Electric Generating Station,OH,GT,GAS,3,94.0,6.652584,5.5,0.359078
@@ -1291,20 +1265,20 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 55285,WHG5,Wolf Hills Energy,VA,GT,GAS,3,57.0,10.992511,5.5,0.592285
 55296,CT11,"Calumet Energy Team, LLC",IL,GT,GAS,3,156.4,16.5,5.5,1.1
 55296,CT12,"Calumet Energy Team, LLC",IL,GT,GAS,3,156.4,16.5,5.5,1.1
-55297,1,Covert Generating Station,MI,CT,GAS,3,245.0,7.239675,5.5,0.390311
+55297,1,Covert Generating Station,MI,CT,GAS,3,245.0,7.239675,2.5,0.390311
 55297,1A,Covert Generating Station,MI,CA,GAS,3,147.0,7.239675,2.5,0.390311
-55297,2,Covert Generating Station,MI,CT,GAS,3,245.0,7.239675,5.5,0.390311
+55297,2,Covert Generating Station,MI,CT,GAS,3,245.0,7.239675,2.5,0.390311
 55297,2A,Covert Generating Station,MI,CA,GAS,3,147.0,7.239675,2.5,0.390311
-55297,3,Covert Generating Station,MI,CT,GAS,3,245.0,7.239675,5.5,0.390311
+55297,3,Covert Generating Station,MI,CT,GAS,3,245.0,7.239675,2.5,0.390311
 55297,3A,Covert Generating Station,MI,CA,GAS,3,147.0,7.239675,2.5,0.390311
-55298,CT1A,Fairless Energy Center,PA,CT,GAS,3,198.9,6.94726,5.5,0.374547
-55298,CT1B,Fairless Energy Center,PA,CT,GAS,3,198.9,6.94726,5.5,0.374547
-55298,CT2A,Fairless Energy Center,PA,CT,GAS,3,198.9,6.94726,5.5,0.374547
-55298,CT2B,Fairless Energy Center,PA,CT,GAS,3,198.9,6.94726,5.5,0.374547
+55298,CT1A,Fairless Energy Center,PA,CT,GAS,3,198.9,6.94726,2.5,0.374547
+55298,CT1B,Fairless Energy Center,PA,CT,GAS,3,198.9,6.94726,2.5,0.374547
+55298,CT2A,Fairless Energy Center,PA,CT,GAS,3,198.9,6.94726,2.5,0.374547
+55298,CT2B,Fairless Energy Center,PA,CT,GAS,3,198.9,6.94726,2.5,0.374547
 55298,ST1,Fairless Energy Center,PA,CA,GAS,3,271.2,6.94726,2.5,0.374547
 55298,ST2,Fairless Energy Center,PA,CA,GAS,3,271.2,6.94726,2.5,0.374547
-55337,CT1,Helix Ironwood LLC,PA,CT,GAS,3,259.2,7.325306,5.5,0.394928
-55337,CT2,Helix Ironwood LLC,PA,CT,GAS,3,259.2,7.325306,5.5,0.394928
+55337,CT1,Helix Ironwood LLC,PA,CT,GAS,3,259.2,7.325306,2.5,0.394928
+55337,CT2,Helix Ironwood LLC,PA,CT,GAS,3,259.2,7.325306,2.5,0.394928
 55337,ST4,Helix Ironwood LLC,PA,CA,GAS,3,259.2,7.325306,2.5,0.394928
 55347,1,"Armstrong Power, LLC",PA,GT,GAS,3,172.0,10.422853,5.5,0.562405
 55347,2,"Armstrong Power, LLC",PA,GT,GAS,3,172.0,10.422853,5.5,0.562405
@@ -1316,16 +1290,16 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 55348,4,"Troy Energy, LLC",OH,GT,GAS,3,198.9,10.715959,5.5,0.578791
 55349,1,"Pleasants Energy, LLC",WV,GT,GAS,3,172.0,10.450267,5.5,0.563522
 55349,2,"Pleasants Energy, LLC",WV,GT,GAS,3,172.0,10.450267,5.5,0.563522
-55350,1,Dresden Energy Facility,OH,CT,GAS,3,198.9,6.926315,5.5,0.373416
-55350,2,Dresden Energy Facility,OH,CT,GAS,3,198.9,6.926315,5.5,0.373416
+55350,1,Dresden Energy Facility,OH,CT,GAS,3,198.9,6.926315,2.5,0.373416
+55350,2,Dresden Energy Facility,OH,CT,GAS,3,198.9,6.926315,2.5,0.373416
 55350,3,Dresden Energy Facility,OH,CA,GAS,3,280.5,6.926315,2.5,0.373416
 55377,UNT8,Gans Generating Facility,PA,GT,GAS,3,43.8,10.432417,5.5,0.562449
 55377,UNT9,Gans Generating Facility,PA,GT,GAS,3,43.8,10.432417,5.5,0.562449
 55392,CTG1,Zion Energy Center,IL,GT,GAS,3,198.9,11.244956,5.5,0.60715
 55392,CTG2,Zion Energy Center,IL,GT,GAS,3,198.9,11.244956,5.5,0.60715
 55392,CTG3,Zion Energy Center,IL,GT,GAS,3,198.9,11.244956,5.5,0.60715
-55397,CT1,Washington Power Company LLC,OH,CT,GAS,3,198.9,7.333339,5.5,0.39536
-55397,CT2,Washington Power Company LLC,OH,CT,GAS,3,198.9,7.333339,5.5,0.39536
+55397,CT1,Washington Power Company LLC,OH,CT,GAS,3,198.9,7.333339,2.5,0.39536
+55397,CT2,Washington Power Company LLC,OH,CT,GAS,3,198.9,7.333339,2.5,0.39536
 55397,ST1,Washington Power Company LLC,OH,CA,GAS,3,317.1,7.333339,2.5,0.39536
 55401,CT1,Rolling Hills Generating LLC,OH,GT,GAS,3,195.5,10.928424,5.5,0.589189
 55401,CT2,Rolling Hills Generating LLC,OH,GT,GAS,3,195.5,10.928424,5.5,0.589189
@@ -1336,31 +1310,31 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 55438,CT02,"Elgin Energy Center, LLC",IL,GT,GAS,3,135.0,11.754344,5.5,0.633711
 55438,CT03,"Elgin Energy Center, LLC",IL,GT,GAS,3,135.0,11.754344,5.5,0.633711
 55438,CT04,"Elgin Energy Center, LLC",IL,GT,GAS,3,135.0,11.754344,5.5,0.633711
-55439,CTG1,Tenaska Virginia Generating Station,VA,CT,GAS,3,207.0,7.201603,5.5,0.388474
-55439,CTG2,Tenaska Virginia Generating Station,VA,CT,GAS,3,207.0,7.201603,5.5,0.388474
-55439,CTG3,Tenaska Virginia Generating Station,VA,CT,GAS,3,207.0,7.201603,5.5,0.388474
+55439,CTG1,Tenaska Virginia Generating Station,VA,CT,GAS,3,207.0,7.201603,2.5,0.388474
+55439,CTG2,Tenaska Virginia Generating Station,VA,CT,GAS,3,207.0,7.201603,2.5,0.388474
+55439,CTG3,Tenaska Virginia Generating Station,VA,CT,GAS,3,207.0,7.201603,2.5,0.388474
 55439,STG1,Tenaska Virginia Generating Station,VA,CA,GAS,3,390.4,7.201603,2.5,0.388474
-55460,CT1,Indeck-Niles Energy Center,MI,CT,GAS,3,386.8,6.557262,5.5,0.353519
-55460,CT2,Indeck-Niles Energy Center,MI,CT,GAS,3,386.8,6.557262,5.5,0.353519
+55460,CT1,Indeck-Niles Energy Center,MI,CT,GAS,3,386.8,6.557262,2.5,0.353519
+55460,CT2,Indeck-Niles Energy Center,MI,CT,GAS,3,386.8,6.557262,2.5,0.353519
 55460,ST1,Indeck-Niles Energy Center,MI,CA,GAS,3,400.8,6.557262,2.5,0.353519
 55502,0100,Lawrenceburg Energy Facility,IN,CA,GAS,3,268.0,7.389173,2.5,0.39837
 55502,0200,Lawrenceburg Energy Facility,IN,CA,GAS,3,268.0,7.389173,2.5,0.39837
-55502,1100,Lawrenceburg Energy Facility,IN,CT,GAS,3,174.0,7.389173,5.5,0.39837
-55502,1200,Lawrenceburg Energy Facility,IN,CT,GAS,3,174.0,7.389173,5.5,0.39837
-55502,2100,Lawrenceburg Energy Facility,IN,CT,GAS,3,174.0,7.389173,5.5,0.39837
-55502,2200,Lawrenceburg Energy Facility,IN,CT,GAS,3,174.0,7.389173,5.5,0.39837
-55503,CTG1,Waterford Plant,OH,CT,GAS,3,174.2,7.029309,5.5,0.378968
-55503,CTG2,Waterford Plant,OH,CT,GAS,3,174.2,7.029309,5.5,0.378968
-55503,CTG3,Waterford Plant,OH,CT,GAS,3,174.2,7.029309,5.5,0.378968
+55502,1100,Lawrenceburg Energy Facility,IN,CT,GAS,3,174.0,7.389173,2.5,0.39837
+55502,1200,Lawrenceburg Energy Facility,IN,CT,GAS,3,174.0,7.389173,2.5,0.39837
+55502,2100,Lawrenceburg Energy Facility,IN,CT,GAS,3,174.0,7.389173,2.5,0.39837
+55502,2200,Lawrenceburg Energy Facility,IN,CT,GAS,3,174.0,7.389173,2.5,0.39837
+55503,CTG1,Waterford Plant,OH,CT,GAS,3,174.2,7.029309,2.5,0.378968
+55503,CTG2,Waterford Plant,OH,CT,GAS,3,174.2,7.029309,2.5,0.378968
+55503,CTG3,Waterford Plant,OH,CT,GAS,3,174.2,7.029309,2.5,0.378968
 55503,ST1,Waterford Plant,OH,CA,GAS,3,399.0,7.029309,2.5,0.378968
-55516,CTG1,Fayette Power Company LLC,PA,CT,GAS,3,198.9,7.166275,5.5,0.386353
-55516,CTG2,Fayette Power Company LLC,PA,CT,GAS,3,198.9,7.166275,5.5,0.386353
+55516,CTG1,Fayette Power Company LLC,PA,CT,GAS,3,198.9,7.166275,2.5,0.386353
+55516,CTG2,Fayette Power Company LLC,PA,CT,GAS,3,198.9,7.166275,2.5,0.386353
 55516,STG1,Fayette Power Company LLC,PA,CA,GAS,3,317.1,7.166275,2.5,0.386353
-55524,CTG1,York Energy Center,PA,CT,GAS,3,120.0,7.598182,5.5,0.409652
-55524,CTG2,York Energy Center,PA,CT,GAS,3,120.0,7.598182,5.5,0.409652
-55524,CTG3,York Energy Center,PA,CT,GAS,3,120.0,7.598182,5.5,0.409652
-55524,CTG5,York Energy Center,PA,CT,GAS,3,234.9,7.598182,5.5,0.409652
-55524,CTG6,York Energy Center,PA,CT,GAS,3,234.9,7.598182,5.5,0.409652
+55524,CTG1,York Energy Center,PA,CT,GAS,3,120.0,7.598182,2.5,0.409652
+55524,CTG2,York Energy Center,PA,CT,GAS,3,120.0,7.598182,2.5,0.409652
+55524,CTG3,York Energy Center,PA,CT,GAS,3,120.0,7.598182,2.5,0.409652
+55524,CTG5,York Energy Center,PA,CT,GAS,3,234.9,7.598182,2.5,0.409652
+55524,CTG6,York Energy Center,PA,CT,GAS,3,234.9,7.598182,2.5,0.409652
 55524,STG1,York Energy Center,PA,CA,GAS,3,200.0,7.598182,2.5,0.409652
 55524,STG2,York Energy Center,PA,CA,GAS,3,419.6,7.598182,2.5,0.409652
 55640,1,"LSP University Park, LLC",IL,GT,GAS,3,60.5,9.37619,5.5,0.505497
@@ -1377,58 +1351,58 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 55640,9,"LSP University Park, LLC",IL,GT,GAS,3,60.5,9.37619,5.5,0.505497
 55654,UN12,Chambersburg Units 12 & 13,PA,GT,GAS,3,43.8,10.314939,5.5,0.556103
 55654,UN13,Chambersburg Units 12 & 13,PA,GT,GAS,3,43.8,10.314939,5.5,0.556103
-55667,G1,"Lower Mount Bethel Energy, LLC",PA,CT,GAS,3,211.5,6.997432,5.5,0.37725
-55667,G2,"Lower Mount Bethel Energy, LLC",PA,CT,GAS,3,211.5,6.997432,5.5,0.37725
+55667,G1,"Lower Mount Bethel Energy, LLC",PA,CT,GAS,3,211.5,6.997432,2.5,0.37725
+55667,G2,"Lower Mount Bethel Energy, LLC",PA,CT,GAS,3,211.5,6.997432,2.5,0.37725
 55667,G3,"Lower Mount Bethel Energy, LLC",PA,CA,GAS,3,228.6,6.997432,2.5,0.37725
-55690,CTG1,Bethlehem Power Plant,PA,CT,GAS,3,127.0,8.15812,5.5,0.439844
-55690,CTG2,Bethlehem Power Plant,PA,CT,GAS,3,127.0,8.15812,5.5,0.439844
-55690,CTG3,Bethlehem Power Plant,PA,CT,GAS,3,127.0,8.15812,5.5,0.439844
-55690,CTG5,Bethlehem Power Plant,PA,CT,GAS,3,127.0,8.15812,5.5,0.439844
-55690,CTG6,Bethlehem Power Plant,PA,CT,GAS,3,127.0,8.15812,5.5,0.439844
-55690,CTG7,Bethlehem Power Plant,PA,CT,GAS,3,127.0,8.15812,5.5,0.439844
+55690,CTG1,Bethlehem Power Plant,PA,CT,GAS,3,127.0,8.15812,2.5,0.439844
+55690,CTG2,Bethlehem Power Plant,PA,CT,GAS,3,127.0,8.15812,2.5,0.439844
+55690,CTG3,Bethlehem Power Plant,PA,CT,GAS,3,127.0,8.15812,2.5,0.439844
+55690,CTG5,Bethlehem Power Plant,PA,CT,GAS,3,127.0,8.15812,2.5,0.439844
+55690,CTG6,Bethlehem Power Plant,PA,CT,GAS,3,127.0,8.15812,2.5,0.439844
+55690,CTG7,Bethlehem Power Plant,PA,CT,GAS,3,127.0,8.15812,2.5,0.439844
 55690,STG4,Bethlehem Power Plant,PA,CA,GAS,3,195.5,8.15812,2.5,0.439844
 55690,STG8,Bethlehem Power Plant,PA,CA,GAS,3,195.5,8.15812,2.5,0.439844
 55701,CA01,Fremont Energy Center,OH,CA,GAS,3,358.7,7.020019,2.5,0.378469
-55701,CT01,Fremont Energy Center,OH,CT,GAS,3,190.4,7.020019,5.5,0.378469
-55701,CT02,Fremont Energy Center,OH,CT,GAS,3,190.4,7.020019,5.5,0.378469
-55710,UNT3,Springdale Generating Station (55710),PA,CT,GAS,3,184.0,6.306677,5.5,0.34001
-55710,UNT4,Springdale Generating Station (55710),PA,CT,GAS,3,184.0,6.306677,5.5,0.34001
+55701,CT01,Fremont Energy Center,OH,CT,GAS,3,190.4,7.020019,2.5,0.378469
+55701,CT02,Fremont Energy Center,OH,CT,GAS,3,190.4,7.020019,2.5,0.378469
+55710,UNT3,Springdale Generating Station (55710),PA,CT,GAS,3,184.0,6.306677,2.5,0.34001
+55710,UNT4,Springdale Generating Station (55710),PA,CT,GAS,3,184.0,6.306677,2.5,0.34001
 55710,UNT5,Springdale Generating Station (55710),PA,CA,GAS,3,188.0,6.306677,2.5,0.34001
-55736,1GT1,Hanging Rock Power Company LLC,OH,CT,GAS,3,198.9,7.31222,5.5,0.394221
-55736,1GT2,Hanging Rock Power Company LLC,OH,CT,GAS,3,198.9,7.31222,5.5,0.394221
+55736,1GT1,Hanging Rock Power Company LLC,OH,CT,GAS,3,198.9,7.31222,2.5,0.394221
+55736,1GT2,Hanging Rock Power Company LLC,OH,CT,GAS,3,198.9,7.31222,2.5,0.394221
 55736,1ST,Hanging Rock Power Company LLC,OH,CA,GAS,3,317.1,7.31222,2.5,0.394221
-55736,2GT1,Hanging Rock Power Company LLC,OH,CT,GAS,3,198.9,7.31222,5.5,0.394221
-55736,2GT2,Hanging Rock Power Company LLC,OH,CT,GAS,3,198.9,7.31222,5.5,0.394221
+55736,2GT1,Hanging Rock Power Company LLC,OH,CT,GAS,3,198.9,7.31222,2.5,0.394221
+55736,2GT2,Hanging Rock Power Company LLC,OH,CT,GAS,3,198.9,7.31222,2.5,0.394221
 55736,2ST,Hanging Rock Power Company LLC,OH,CA,GAS,3,317.1,7.31222,2.5,0.394221
 55738,1,Buchanan Units 1 & 2,VA,GT,GAS,3,44.0,9.771042,5.5,0.526784
 55738,2,Buchanan Units 1 & 2,VA,GT,GAS,3,44.0,9.771042,5.5,0.526784
 55765,TG1,Green Knight Energy Center,PA,GT,OTHER,5,3.3,18.0,5.0,0.0
 55765,TG2,Green Knight Energy Center,PA,GT,OTHER,5,3.3,18.0,5.0,0.0
 55765,TG3,Green Knight Energy Center,PA,GT,OTHER,5,3.3,18.0,5.0,0.0
-55801,CT13,"Marcus Hook Energy, LP",PA,CT,GAS,3,188.2,6.831427,5.5,0.368301
-55801,CT1A,"Marcus Hook Energy, LP",PA,CT,GAS,3,188.2,6.831427,5.5,0.368301
-55801,CTIB,"Marcus Hook Energy, LP",PA,CT,GAS,3,188.2,6.831427,5.5,0.368301
+55801,CT13,"Marcus Hook Energy, LP",PA,CT,GAS,3,188.2,6.831427,2.5,0.368301
+55801,CT1A,"Marcus Hook Energy, LP",PA,CT,GAS,3,188.2,6.831427,2.5,0.368301
+55801,CTIB,"Marcus Hook Energy, LP",PA,CT,GAS,3,188.2,6.831427,2.5,0.368301
 55801,STG,"Marcus Hook Energy, LP",PA,CA,GAS,3,271.5,6.831427,2.5,0.368301
 55936,GT3,Rockford II Energy Center,IL,GT,GAS,3,168.0,9.927644,5.5,0.535235
 55938,OPP3,Ocean Peaking Power,NJ,GT,GAS,3,191.5,10.518443,5.5,0.567073
 55938,OPP4,Ocean Peaking Power,NJ,GT,GAS,3,191.5,10.518443,5.5,0.567073
-55939,CT01,Warren County Power Station,VA,CT,GAS,3,297.5,6.858887,5.5,0.36978
-55939,CT02,Warren County Power Station,VA,CT,GAS,3,297.5,6.858887,5.5,0.36978
-55939,CT03,Warren County Power Station,VA,CT,GAS,3,297.5,6.858887,5.5,0.36978
+55939,CT01,Warren County Power Station,VA,CT,GAS,3,297.5,6.858887,2.5,0.36978
+55939,CT02,Warren County Power Station,VA,CT,GAS,3,297.5,6.858887,2.5,0.36978
+55939,CT03,Warren County Power Station,VA,CT,GAS,3,297.5,6.858887,2.5,0.36978
 55939,ST01,Warren County Power Station,VA,CA,GAS,3,579.7,6.858887,2.5,0.36978
 55953,1,Pretlow,VA,IC,OIL,4,1.6,7.5,6.0,0.523394
 55953,2,Pretlow,VA,IC,OIL,4,1.6,7.5,6.0,0.523394
 55954,1,Downtown,VA,IC,OIL,4,1.6,8.327586,6.0,0.616932
 55954,2,Downtown,VA,IC,OIL,4,1.6,8.327586,6.0,0.616932
-55976,101,Hunterstown Combined Cycle,PA,CT,GAS,3,179.0,7.155256,5.5,0.385759
-55976,201,Hunterstown Combined Cycle,PA,CT,GAS,3,179.0,7.155256,5.5,0.385759
-55976,301,Hunterstown Combined Cycle,PA,CT,GAS,3,179.0,7.155256,5.5,0.385759
+55976,101,Hunterstown Combined Cycle,PA,CT,GAS,3,179.0,7.155256,2.5,0.385759
+55976,201,Hunterstown Combined Cycle,PA,CT,GAS,3,179.0,7.155256,2.5,0.385759
+55976,301,Hunterstown Combined Cycle,PA,CT,GAS,3,179.0,7.155256,2.5,0.385759
 55976,401,Hunterstown Combined Cycle,PA,CA,GAS,3,361.0,7.155256,2.5,0.385759
-55990,1,Ashtabula,OH,CT,GAS,3,4.9,5.8,5.5,0.28
-55990,2,Ashtabula,OH,CT,GAS,3,4.9,5.8,5.5,0.28
-55990,3,Ashtabula,OH,CT,GAS,3,4.9,5.8,5.5,0.28
-55990,4,Ashtabula,OH,CT,GAS,3,4.9,5.8,5.5,0.28
-55990,5,Ashtabula,OH,CT,GAS,3,4.9,5.8,5.5,0.28
+55990,1,Ashtabula,OH,CT,GAS,3,4.9,5.8,2.5,0.28
+55990,2,Ashtabula,OH,CT,GAS,3,4.9,5.8,2.5,0.28
+55990,3,Ashtabula,OH,CT,GAS,3,4.9,5.8,2.5,0.28
+55990,4,Ashtabula,OH,CT,GAS,3,4.9,5.8,2.5,0.28
+55990,5,Ashtabula,OH,CT,GAS,3,4.9,5.8,2.5,0.28
 55990,6,Ashtabula,OH,CA,GAS,3,0.8,5.8,2.5,0.28
 55990,7,Ashtabula,OH,CA,GAS,3,0.8,5.8,2.5,0.28
 55997,10,Orchard Park,PA,IC,GAS,3,6.0,9.04329,5.5,0.479475
@@ -1865,12 +1839,12 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 56701,GEN4,Haworth Water Treatment Plant,NJ,IC,GAS,3,2.0,11.52407,5.5,0.732373
 56701,GEN5,Haworth Water Treatment Plant,NJ,IC,GAS,3,4.0,11.52407,5.5,0.732373
 56701,GEN6,Haworth Water Treatment Plant,NJ,IC,GAS,3,4.0,11.52407,5.5,0.732373
-56807,1A,Bear Garden Generating Station,VA,CT,GAS,3,145.0,7.016349,5.5,0.37837
-56807,1B,Bear Garden Generating Station,VA,CT,GAS,3,152.0,7.016349,5.5,0.37837
+56807,1A,Bear Garden Generating Station,VA,CT,GAS,3,145.0,7.016349,2.5,0.37837
+56807,1B,Bear Garden Generating Station,VA,CT,GAS,3,152.0,7.016349,2.5,0.37837
 56807,1C,Bear Garden Generating Station,VA,CA,GAS,3,262.0,7.016349,2.5,0.37837
 56808,1,Virginia City Hybrid Energy Center,VA,ST,COAL,2,668.0,11.888026,4.5,0.966753
-56846,GTG1,CPV St. Charles Energy Center,MD,CT,GAS,3,223.6,7.140584,5.5,0.384972
-56846,GTG2,CPV St. Charles Energy Center,MD,CT,GAS,3,223.6,7.140584,5.5,0.384972
+56846,GTG1,CPV St. Charles Energy Center,MD,CT,GAS,3,223.6,7.140584,2.5,0.384972
+56846,GTG2,CPV St. Charles Energy Center,MD,CT,GAS,3,223.6,7.140584,2.5,0.384972
 56846,STGEN,CPV St. Charles Energy Center,MD,CA,GAS,3,328.1,7.140584,2.5,0.384972
 56848,SCKG1,Haverhill North Cogeneration Facility,OH,ST,COAL,2,67.0,7.5,4.5,0.65
 56850,1,Lanchester Generating Station,PA,IC,OTHER,5,1.6,13.285682,5.0,0.0
@@ -1895,8 +1869,8 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 56957,LFG3,"Pioneer Crossing Energy, LLC",PA,IC,OTHER,5,1.6,11.304724,5.0,0.0
 56957,LFG4,"Pioneer Crossing Energy, LLC",PA,IC,OTHER,5,1.6,11.304724,5.0,0.0
 56957,LFG5,"Pioneer Crossing Energy, LLC",PA,IC,OTHER,5,1.6,11.304724,5.0,0.0
-56963,E101,West Deptford Energy Station,NJ,CT,GAS,3,225.3,7.518841,5.5,0.405362
-56963,E102,West Deptford Energy Station,NJ,CT,GAS,3,225.3,7.518841,5.5,0.405362
+56963,E101,West Deptford Energy Station,NJ,CT,GAS,3,225.3,7.518841,2.5,0.405362
+56963,E102,West Deptford Energy Station,NJ,CT,GAS,3,225.3,7.518841,2.5,0.405362
 56963,STG1,West Deptford Energy Station,NJ,CA,GAS,3,304.0,7.518841,2.5,0.405362
 57014,GEN1,Waste Management Arden LFGTE,PA,IC,OTHER,5,0.8,12.092842,5.0,0.0
 57014,GEN2,Waste Management Arden LFGTE,PA,IC,OTHER,5,0.8,12.092842,5.0,0.0
@@ -1931,7 +1905,7 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 57250,4,Earthmovers LFGTE,IN,IC,OTHER,5,0.8,12.374971,5.0,0.0
 57250,5,Earthmovers LFGTE,IN,IC,OTHER,5,0.8,12.374971,5.0,0.0
 57250,6,Earthmovers LFGTE,IN,IC,OTHER,5,0.8,12.374971,5.0,0.0
-57349,CTG1,Garrison Energy Center,DE,CT,GAS,3,235.0,7.314144,5.5,0.394489
+57349,CTG1,Garrison Energy Center,DE,CT,GAS,3,235.0,7.314144,2.5,0.394489
 57349,STG2,Garrison Energy Center,DE,CA,GAS,3,126.0,7.314144,2.5,0.394489
 57356,1,Henrico,VA,IC,OTHER,5,0.3,10.93673,5.0,0.036716
 57356,10,Henrico,VA,IC,OTHER,5,0.3,10.93673,5.0,0.036716
@@ -1969,28 +1943,28 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 57754,2,Frederick County LFGTE Facility,VA,IC,OTHER,5,1.0,10.638607,5.0,0.0
 57788,TG1,GSA Central Heating,DC,GT,GAS,3,5.4,15.377237,5.5,0.28
 57788,TG2,GSA Central Heating,DC,GT,GAS,3,5.4,15.377237,5.5,0.28
-57794,CT1,St. Joseph Energy Center LLC,IN,CT,GAS,3,260.0,6.728953,5.5,0.362776
-57794,CT2,St. Joseph Energy Center LLC,IN,CT,GAS,3,260.0,6.728953,5.5,0.362776
+57794,CT1,St. Joseph Energy Center LLC,IN,CT,GAS,3,260.0,6.728953,2.5,0.362776
+57794,CT2,St. Joseph Energy Center LLC,IN,CT,GAS,3,260.0,6.728953,2.5,0.362776
 57794,ST1,St. Joseph Energy Center LLC,IN,CA,GAS,3,260.0,6.728953,2.5,0.362776
 57822,YNKE,"Middletown Coke Company, LLC",OH,ST,COAL,2,67.0,7.5,4.5,0.65
-57839,CT001,Woodbridge Energy Center,NJ,CT,GAS,3,222.7,6.711115,5.5,0.359728
-57839,CT002,Woodbridge Energy Center,NJ,CT,GAS,3,222.7,6.711115,5.5,0.359728
+57839,CT001,Woodbridge Energy Center,NJ,CT,GAS,3,222.7,6.711115,2.5,0.359728
+57839,CT002,Woodbridge Energy Center,NJ,CT,GAS,3,222.7,6.711115,2.5,0.359728
 57839,ST001,Woodbridge Energy Center,NJ,CA,GAS,3,327.5,6.711115,2.5,0.359728
 57893,LFG1,Martinsville LFG Generator,VA,IC,GAS,3,1.1,11.608696,5.5,0.615495
 57897,UNT1,Richmond Energy,VA,IC,OTHER,5,1.6,11.690453,5.0,0.0
 57897,UNT2,Richmond Energy,VA,IC,OTHER,5,1.6,11.690453,5.0,0.0
 57897,UNT3,Richmond Energy,VA,IC,OTHER,5,1.6,11.690453,5.0,0.0
 57897,UNT4,Richmond Energy,VA,IC,OTHER,5,1.6,11.690453,5.0,0.0
-57908,CTG1,Central Utility Plant Cincinnati,OH,CT,GAS,3,11.9,5.8,5.5,0.294743
-57908,CTG2,Central Utility Plant Cincinnati,OH,CT,GAS,3,11.9,5.8,5.5,0.294743
+57908,CTG1,Central Utility Plant Cincinnati,OH,CT,GAS,3,11.9,5.8,2.5,0.294743
+57908,CTG2,Central Utility Plant Cincinnati,OH,CT,GAS,3,11.9,5.8,2.5,0.294743
 57908,P005,Central Utility Plant Cincinnati,OH,IC,GAS,3,1.9,5.8,5.5,0.294743
 57908,STG,Central Utility Plant Cincinnati,OH,CA,GAS,3,21.5,5.8,2.5,0.294743
 57929,P007,East Campus Utility Plant,OH,IC,OIL,4,2.0,11.268681,6.0,0.83482
 57929,P008,East Campus Utility Plant,OH,IC,OIL,4,1.5,11.268681,6.0,0.83482
 57929,P058,East Campus Utility Plant,OH,IC,OIL,4,2.5,11.268681,6.0,0.83482
 58057,WWTP,Molson Coors Shenandoah Brewery,VA,GT,OTHER,5,1.4,8.964735,5.0,0.0
-58079,GT-1,Newark Energy Center,NJ,CT,GAS,3,225.0,6.736747,5.5,0.354579
-58079,GT-2,Newark Energy Center,NJ,CT,GAS,3,225.0,6.736747,5.5,0.354579
+58079,GT-1,Newark Energy Center,NJ,CT,GAS,3,225.0,6.736747,2.5,0.354579
+58079,GT-2,Newark Energy Center,NJ,CT,GAS,3,225.0,6.736747,2.5,0.354579
 58079,STG-1,Newark Energy Center,NJ,CA,GAS,3,285.0,6.736747,2.5,0.354579
 58110,BRK,Brookside Newark,DE,FC,GAS,3,2.6,9.402784,3.5,0.498536
 58136,S5MW,Adkins Energy LLC,IL,GT,GAS,3,5.0,5.8,5.5,0.288943
@@ -2016,18 +1990,18 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 58207,G4,Central Utility Plant at White Oak,MD,GT,GAS,3,4.3,10.909482,5.5,0.581039
 58207,G5,Central Utility Plant at White Oak,MD,GT,GAS,3,4.3,10.909482,5.5,0.581039
 58207,G6,Central Utility Plant at White Oak,MD,GT,GAS,3,4.3,10.909482,5.5,0.581039
-58207,G7,Central Utility Plant at White Oak,MD,CT,GAS,3,7.5,10.909482,5.5,0.581039
-58207,G8,Central Utility Plant at White Oak,MD,CT,GAS,3,7.5,10.909482,5.5,0.581039
-58207,G9,Central Utility Plant at White Oak,MD,CT,GAS,3,4.5,10.909482,5.5,0.581039
+58207,G7,Central Utility Plant at White Oak,MD,CT,GAS,3,7.5,10.909482,2.5,0.581039
+58207,G8,Central Utility Plant at White Oak,MD,CT,GAS,3,7.5,10.909482,2.5,0.581039
+58207,G9,Central Utility Plant at White Oak,MD,CT,GAS,3,4.5,10.909482,2.5,0.581039
 58208,1,Cinnamon Bay Edgeboro Landfill,NJ,IC,OTHER,5,9.6,11.370735,5.0,0.033011
 58235,1,Clayville,NJ,GT,GAS,3,73.0,9.738479,5.5,0.525007
 58246,CAT1,Millersville LFG,MD,IC,OTHER,5,1.6,10.965558,5.0,0.0
 58246,CAT2,Millersville LFG,MD,IC,OTHER,5,1.6,10.965558,5.0,0.0
 58250,GEN1,Tullytown,PA,IC,OTHER,5,1.6,10.637535,5.0,0.0
 58252,JEN1,Alpha Ridge LFG,MD,IC,OTHER,5,1.0,9.681694,5.0,0.0
-58260,CT01,Brunswick County Power Station,VA,CT,GAS,3,297.5,7.02532,5.5,0.378752
-58260,CT02,Brunswick County Power Station,VA,CT,GAS,3,297.5,7.02532,5.5,0.378752
-58260,CT03,Brunswick County Power Station,VA,CT,GAS,3,297.5,7.02532,5.5,0.378752
+58260,CT01,Brunswick County Power Station,VA,CT,GAS,3,297.5,7.02532,2.5,0.378752
+58260,CT02,Brunswick County Power Station,VA,CT,GAS,3,297.5,7.02532,2.5,0.378752
+58260,CT03,Brunswick County Power Station,VA,CT,GAS,3,297.5,7.02532,2.5,0.378752
 58260,ST01,Brunswick County Power Station,VA,CA,GAS,3,579.7,7.02532,2.5,0.378752
 58326,NBG1,PWD Northeast WPCP Biogas Cogen Plant,PA,IC,OTHER,5,1.4,9.896588,5.0,0.070102
 58326,NBG2,PWD Northeast WPCP Biogas Cogen Plant,PA,IC,OTHER,5,1.4,9.896588,5.0,0.070102
@@ -2059,10 +2033,6 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 58497,GEN2,L&S Sweetners,PA,IC,OTHER,5,1.6,17.112165,5.0,0.0
 58560,STG1,Halifax County Biomass,VA,ST,OTHER,5,49.9,14.379877,5.0,3.2e-05
 58584,GT1,Princeton University Cogeneration,NJ,GT,GAS,3,15.5,6.593988,5.5,0.28
-58584,PV1,Princeton University Cogeneration,NJ,PV,GAS,3,4.5,6.593988,3.5,0.28
-58584,PV2,Princeton University Cogeneration,NJ,PV,GAS,3,1.2,6.593988,3.5,0.28
-58584,PV3,Princeton University Cogeneration,NJ,PV,GAS,3,10.5,6.593988,3.5,0.28
-58584,PV4,Princeton University Cogeneration,NJ,PV,GAS,3,0.4,6.593988,3.5,0.28
 58635,COGEN,Museum of Science and Industry,IL,IC,GAS,3,1.7,11.41246,5.5,0.60509
 58685,8107,Mahoning Creek Hydroelectric Project,PA,HY,HYDRO,1,6.0,0.0,1.5,0.0
 58714,GEN1,Oxbow Creek,PA,IC,GAS,3,4.4,9.239876,5.5,0.489898
@@ -2098,9 +2068,9 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 58897,19G08,Temple SEGF,PA,IC,GAS,3,1.6,12.57362,5.5,0.666656
 58897,19G09,Temple SEGF,PA,IC,GAS,3,1.6,12.57362,5.5,0.666656
 58897,19G10,Temple SEGF,PA,IC,GAS,3,1.6,12.57362,5.5,0.666656
-58933,GTG1,Shell Chemical Appalachia LLC,PA,CT,GAS,3,48.4,10.364762,5.5,0.558797
-58933,GTG2,Shell Chemical Appalachia LLC,PA,CT,GAS,3,48.4,10.364762,5.5,0.558797
-58933,GTG3,Shell Chemical Appalachia LLC,PA,CT,GAS,3,48.4,10.364762,5.5,0.558797
+58933,GTG1,Shell Chemical Appalachia LLC,PA,CT,GAS,3,48.4,10.364762,2.5,0.558797
+58933,GTG2,Shell Chemical Appalachia LLC,PA,CT,GAS,3,48.4,10.364762,2.5,0.558797
+58933,GTG3,Shell Chemical Appalachia LLC,PA,CT,GAS,3,48.4,10.364762,2.5,0.558797
 58933,STG1,Shell Chemical Appalachia LLC,PA,CA,GAS,3,82.3,10.364762,2.5,0.558797
 58933,STG2,Shell Chemical Appalachia LLC,PA,CA,GAS,3,82.3,10.364762,2.5,0.558797
 58947,TG101,Bristol Myers Squibb Lawrenceville,NJ,GT,GAS,3,4.3,11.140065,5.5,0.590671
@@ -2108,20 +2078,19 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 58980,2G-1,Akron WRF,OH,IC,OTHER,5,0.6,9.390251,5.0,0.0
 58980,2G-2,Akron WRF,OH,IC,OTHER,5,0.6,9.390251,5.0,0.0
 58980,2G-3,Akron WRF,OH,IC,OTHER,5,0.6,9.390251,5.0,0.0
-59004,GEN1,"Potomac Energy Center, LLC",VA,CT,GAS,3,237.0,7.076397,5.5,0.372964
-59004,GEN2,"Potomac Energy Center, LLC",VA,CT,GAS,3,237.0,7.076397,5.5,0.372964
+59004,GEN1,"Potomac Energy Center, LLC",VA,CT,GAS,3,237.0,7.076397,2.5,0.372964
+59004,GEN2,"Potomac Energy Center, LLC",VA,CT,GAS,3,237.0,7.076397,2.5,0.372964
 59004,GEN3,"Potomac Energy Center, LLC",VA,CA,GAS,3,338.0,7.076397,2.5,0.372964
 59012,TURB1,Walt Bailey Bioenergy Facility,DC,GT,OTHER,5,4.7,7.579959,5.0,0.001963
 59012,TURB2,Walt Bailey Bioenergy Facility,DC,GT,OTHER,5,4.7,7.579959,5.0,0.001963
 59012,TURB3,Walt Bailey Bioenergy Facility,DC,GT,OTHER,5,4.7,7.579959,5.0,0.001963
 59055,CHP1,Rariton OMP,NJ,IC,GAS,3,3.0,7.747289,5.5,0.28
-59055,PV1,Rariton OMP,NJ,PV,GAS,3,2.4,7.747289,3.5,0.28
 59056,GEN 1,Spring House,PA,IC,GAS,3,3.8,8.434734,5.5,0.447209
 59116,V1021,Woodbine Landfill Plant,NJ,IC,OTHER,5,1.1,16.375773,5.0,1e-06
-59220,CT1,Wildcat Point Generation Facility,MD,CT,GAS,3,310.3,6.918367,5.5,0.372988
-59220,CT2,Wildcat Point Generation Facility,MD,CT,GAS,3,310.3,6.918367,5.5,0.372988
+59220,CT1,Wildcat Point Generation Facility,MD,CT,GAS,3,310.3,6.918367,2.5,0.372988
+59220,CT2,Wildcat Point Generation Facility,MD,CT,GAS,3,310.3,6.918367,2.5,0.372988
 59220,ST1,Wildcat Point Generation Facility,MD,CA,GAS,3,493.0,6.918367,2.5,0.372988
-59326,MEC1,Middletown Energy Center,OH,CT,GAS,3,310.2,6.782752,5.5,0.365675
+59326,MEC1,Middletown Energy Center,OH,CT,GAS,3,310.2,6.782752,2.5,0.365675
 59326,MEC2,Middletown Energy Center,OH,CA,GAS,3,233.7,6.782752,2.5,0.365675
 59373,1,Broshco Fabricated Products,OH,GT,GAS,3,1.2,9.453195,5.5,0.501208
 59373,2,Broshco Fabricated Products,OH,GT,GAS,3,1.2,9.453195,5.5,0.501208
@@ -2141,12 +2110,12 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 59614,MDG9,Monterey Diesel Generation Facility,VA,IC,OIL,4,0.6,9.894909,6.0,0.733049
 59759,CAT1,Glades Pike Generation Plant,PA,IC,OTHER,5,1.6,10.77232,5.0,0.0
 59759,CAT2,Glades Pike Generation Plant,PA,IC,OTHER,5,1.6,10.77232,5.0,0.0
-59764,CTG11,Oregon Clean Energy Center,OH,CT,GAS,3,328.0,6.744755,5.5,0.363628
-59764,CTG12,Oregon Clean Energy Center,OH,CT,GAS,3,328.0,6.744755,5.5,0.363628
+59764,CTG11,Oregon Clean Energy Center,OH,CT,GAS,3,328.0,6.744755,2.5,0.363628
+59764,CTG12,Oregon Clean Energy Center,OH,CT,GAS,3,328.0,6.744755,2.5,0.363628
 59764,EDG13,Oregon Clean Energy Center,OH,IC,GAS,3,1.5,6.744755,5.5,0.363628
 59764,STG10,Oregon Clean Energy Center,OH,CA,GAS,3,404.0,6.744755,2.5,0.363628
-59773,CGT1,Carroll County Energy,OH,CT,GAS,3,235.5,7.367744,5.5,0.397216
-59773,CGT2,Carroll County Energy,OH,CT,GAS,3,235.5,7.367744,5.5,0.397216
+59773,CGT1,Carroll County Energy,OH,CT,GAS,3,235.5,7.367744,2.5,0.397216
+59773,CGT2,Carroll County Energy,OH,CT,GAS,3,235.5,7.367744,2.5,0.397216
 59773,SGT1,Carroll County Energy,OH,CA,GAS,3,361.3,7.367744,2.5,0.397216
 59783,91197,Croda Atlas Point CHP,DE,IC,OTHER,5,1.1,7.0,5.0,0.0
 59783,91198,Croda Atlas Point CHP,DE,IC,OTHER,5,1.1,7.0,5.0,0.0
@@ -2177,36 +2146,36 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 59860,HHOOD,HP Hood CT,VA,GT,GAS,3,15.0,5.8,5.5,0.28
 59906,GEN1,Moxie Freedom Generation Plant,PA,CS,GAS,3,552.5,6.649281,2.5,0.358481
 59906,GEN2,Moxie Freedom Generation Plant,PA,CS,GAS,3,552.5,6.649281,2.5,0.358481
-59913,CT01,Greensville County Power Station,VA,CT,GAS,3,369.8,6.485833,5.5,0.349668
-59913,CT02,Greensville County Power Station,VA,CT,GAS,3,369.8,6.485833,5.5,0.349668
-59913,CT03,Greensville County Power Station,VA,CT,GAS,3,369.8,6.485833,5.5,0.349668
+59913,CT01,Greensville County Power Station,VA,CT,GAS,3,369.8,6.485833,2.5,0.349668
+59913,CT02,Greensville County Power Station,VA,CT,GAS,3,369.8,6.485833,2.5,0.349668
+59913,CT03,Greensville County Power Station,VA,CT,GAS,3,369.8,6.485833,2.5,0.349668
 59913,ST01,Greensville County Power Station,VA,CA,GAS,3,663.9,6.485833,2.5,0.349668
 60137,1,Glasgow LFGTE,KY,IC,OTHER,5,1.0,13.164434,5.0,0.0
 60302,10,Keys Energy Center,MD,CA,GAS,3,359.6,7.296108,2.5,0.393352
-60302,11,Keys Energy Center,MD,CT,GAS,3,235.5,7.296108,5.5,0.393352
-60302,12,Keys Energy Center,MD,CT,GAS,3,235.5,7.296108,5.5,0.393352
-60356,SFCT1,"South Field Energy, LLC",OH,CT,GAS,3,344.4,6.669827,5.5,0.359588
-60356,SFCT2,"South Field Energy, LLC",OH,CT,GAS,3,344.4,6.669827,5.5,0.359588
+60302,11,Keys Energy Center,MD,CT,GAS,3,235.5,7.296108,2.5,0.393352
+60302,12,Keys Energy Center,MD,CT,GAS,3,235.5,7.296108,2.5,0.393352
+60356,SFCT1,"South Field Energy, LLC",OH,CT,GAS,3,344.4,6.669827,2.5,0.359588
+60356,SFCT2,"South Field Energy, LLC",OH,CT,GAS,3,344.4,6.669827,2.5,0.359588
 60356,SFST1,"South Field Energy, LLC",OH,CA,GAS,3,260.8,6.669827,2.5,0.359588
 60356,SFST2,"South Field Energy, LLC",OH,CA,GAS,3,260.8,6.669827,2.5,0.359588
 60357,GEN1,Lackawanna Energy Center,PA,CS,GAS,3,499.5,6.564671,2.5,0.35392
 60357,GEN2,Lackawanna Energy Center,PA,CS,GAS,3,499.5,6.564671,2.5,0.35392
 60357,GEN3,Lackawanna Energy Center,PA,CS,GAS,3,499.5,6.564671,2.5,0.35392
-60368,CTG1,Hummel Station,PA,CT,GAS,3,244.8,6.95891,5.5,0.375174
-60368,CTG2,Hummel Station,PA,CT,GAS,3,244.8,6.95891,5.5,0.375174
-60368,CTG3,Hummel Station,PA,CT,GAS,3,244.8,6.95891,5.5,0.375174
+60368,CTG1,Hummel Station,PA,CT,GAS,3,244.8,6.95891,2.5,0.375174
+60368,CTG2,Hummel Station,PA,CT,GAS,3,244.8,6.95891,2.5,0.375174
+60368,CTG3,Hummel Station,PA,CT,GAS,3,244.8,6.95891,2.5,0.375174
 60368,STG,Hummel Station,PA,CA,GAS,3,460.0,6.95891,2.5,0.375174
-60376,CTG1,"Clean Energy Future - Lordstown, LLC",OH,CT,GAS,3,311.0,6.770329,5.5,0.365007
-60376,CTG2,"Clean Energy Future - Lordstown, LLC",OH,CT,GAS,3,311.0,6.770329,5.5,0.365007
+60376,CTG1,"Clean Energy Future - Lordstown, LLC",OH,CT,GAS,3,311.0,6.770329,2.5,0.365007
+60376,CTG2,"Clean Energy Future - Lordstown, LLC",OH,CT,GAS,3,311.0,6.770329,2.5,0.365007
 60376,STG1,"Clean Energy Future - Lordstown, LLC",OH,CA,GAS,3,340.0,6.770329,2.5,0.365007
 60387,GEN3,Invenergy Nelson Expansion LLC,IL,GT,GAS,3,190.0,8.469408,5.5,0.460365
 60387,GEN4,Invenergy Nelson Expansion LLC,IL,GT,GAS,3,190.0,8.469408,5.5,0.460365
 60388,GEMT,Morgantown,PA,IC,OTHER,5,1.6,10.727292,5.0,0.0
-60464,CTG1,Tenaska Westmoreland Generating Station,PA,CT,GAS,3,370.0,6.873703,5.5,0.362385
-60464,CTG2,Tenaska Westmoreland Generating Station,PA,CT,GAS,3,370.0,6.873703,5.5,0.362385
+60464,CTG1,Tenaska Westmoreland Generating Station,PA,CT,GAS,3,370.0,6.873703,2.5,0.362385
+60464,CTG2,Tenaska Westmoreland Generating Station,PA,CT,GAS,3,370.0,6.873703,2.5,0.362385
 60464,STG1,Tenaska Westmoreland Generating Station,PA,CA,GAS,3,394.0,6.873703,2.5,0.362385
-60589,GEN1,"CPV Fairview, LLC",PA,CT,GAS,3,372.0,6.458185,5.5,0.341576
-60589,GEN2,"CPV Fairview, LLC",PA,CT,GAS,3,372.0,6.458185,5.5,0.341576
+60589,GEN1,"CPV Fairview, LLC",PA,CT,GAS,3,372.0,6.458185,2.5,0.341576
+60589,GEN2,"CPV Fairview, LLC",PA,CT,GAS,3,372.0,6.458185,2.5,0.341576
 60589,GEN3,"CPV Fairview, LLC",PA,CA,GAS,3,453.0,6.458185,2.5,0.341576
 60742,CHP,Argonne National Laboratory CHP,IL,GT,GAS,3,6.3,10.466083,5.5,0.554912
 60797,GEN1,Lake Forest Hospital Central Energy Plant,IL,IC,GAS,3,0.8,11.089655,5.5,0.587968
@@ -2215,8 +2184,8 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 60797,GEN4,Lake Forest Hospital Central Energy Plant,IL,IC,GAS,3,0.8,11.089655,5.5,0.587968
 60933,GEN1,Hopewell Cogeneration NJ,NJ,IC,GAS,3,2.0,10.612009,5.5,0.562647
 60933,GEN2,Hopewell Cogeneration NJ,NJ,IC,GAS,3,2.0,10.612009,5.5,0.562647
-61028,CTG1,Hickory Run Energy Station,PA,CT,GAS,3,295.0,6.826563,5.5,0.368038
-61028,CTG2,Hickory Run Energy Station,PA,CT,GAS,3,295.0,6.826563,5.5,0.368038
+61028,CTG1,Hickory Run Energy Station,PA,CT,GAS,3,295.0,6.826563,2.5,0.368038
+61028,CTG2,Hickory Run Energy Station,PA,CT,GAS,3,295.0,6.826563,2.5,0.368038
 61028,STG1,Hickory Run Energy Station,PA,CA,GAS,3,443.7,6.826563,2.5,0.368038
 61035,GEN1,Birdsboro Power,PA,CS,GAS,3,525.0,6.372391,2.5,0.343553
 61145,GM01,Brown County LFGTE Power Station,OH,IC,OTHER,5,1.6,10.710724,5.0,0.0
@@ -2234,7 +2203,6 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 61737,GEN3,Navy Yard Peaker Station,PA,IC,GAS,3,2.0,12.928693,5.5,1.1
 61737,GEN4,Navy Yard Peaker Station,PA,IC,GAS,3,2.0,12.928693,5.5,1.1
 61822,GT1,"Princeton Energy Center, LLC",NJ,GT,GAS,3,4.6,9.684173,5.5,0.510364
-61822,S1,"Princeton Energy Center, LLC",NJ,PV,GAS,3,0.2,9.684173,3.5,0.510364
 61838,ST1,Cleveland Thermal,OH,ST,GAS,3,0.5,5.8,3.5,0.304548
 61838,ST2,Cleveland Thermal,OH,ST,GAS,3,0.5,5.8,3.5,0.304548
 61890,SGT1,NRG Chalk Point CT,MD,GT,OIL,4,94.0,18.0,6.0,1.4

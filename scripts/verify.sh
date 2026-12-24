@@ -54,6 +54,7 @@ python3 - <<'PY'
 import hashlib, json, pathlib, struct
 
 b = json.loads(pathlib.Path("data/benchmark_results.json").read_text(encoding="utf-8"))
+m = json.loads(pathlib.Path("data/manifest.json").read_text(encoding="utf-8"))
 arm_bin = pathlib.Path("dist/meritorder_arm64")
 actual_sha = hashlib.sha256(arm_bin.read_bytes()).hexdigest()
 actual_sz = arm_bin.stat().st_size
@@ -64,6 +65,16 @@ assert b["binary"]["total_bytes"] == actual_sz, (
     f"benchmark_results.json binary size mismatch: {b['binary']['total_bytes']} != {actual_sz}"
 )
 assert actual_sz <= 65536, f"Binary size {actual_sz} exceeds 65,536 B"
+
+# Verify benchmark JSON matches manifest fleet dimensions 1:1
+for gk in ("pjm", "ercot"):
+    assert b["grids"][gk]["workload"]["G_generators"] == m["egrid2023"]["fleets"][gk]["n_generators"], (
+        f"{gk} generator count mismatch between benchmark_results.json and manifest.json"
+    )
+    assert abs(
+        b["grids"][gk]["workload"]["total_dispatchable_gw"]
+        - m["egrid2023"]["fleets"][gk]["total_dispatchable_mw"] / 1000.0
+    ) < 1e-2, f"{gk} GW mismatch between benchmark_results.json and manifest.json"
 
 png = pathlib.Path("assets/meritorder_benchmark.png")
 assert png.exists() and png.stat().st_size > 20000, "Missing or tiny benchmark PNG"

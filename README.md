@@ -2,33 +2,48 @@
 
 ![meritorder-silicon header](assets/header.jpg)
 
-**Wholesale Electricity Merit-Order Dispatch Supply Stack, Carbon-Price Counterfactuals ($0–$150/tCO₂), Wind/Solar Entry Price Suppression, and Residual-Demand Market Power in Raw Apple Silicon ARM64+NEON Machine Code.**
+**Wholesale Electricity Merit-Order Dispatch Supply Stack, Carbon-Price Counterfactuals ($0–$150/tCO₂), Wind/Solar Entry Price Suppression, and System-Stack Withholding Market-Power Proxy in Raw Apple Silicon ARM64+NEON Machine Code.**
 
-`dist/meritorder_arm64` is a **16,637-byte** standalone macOS ARM64 Mach-O executable emitted directly from raw 32-bit AArch64+NEON instruction words in Python ([`silicon/build_meritorder.py`](silicon/build_meritorder.py)): **zero `clang`, zero `as`, zero `ld`, zero `codesign`, and zero `libc`/`libm` imports** (direct XNU `svc #0x80` syscalls and inline SHA-256 `LC_CODE_SIGNATURE`).
+`dist/meritorder_arm64` is a **16,637-byte** standalone macOS ARM64 Mach-O executable emitted directly from raw 32-bit AArch64+NEON instruction words in Python ([`silicon/build_meritorder.py`](silicon/build_meritorder.py)): **zero `clang`, zero `as`, zero `ld`, zero `codesign`, and zero `libc`/`libm` symbol imports** (direct XNU `svc #0x80` syscalls and inline SHA-256 `LC_CODE_SIGNATURE`).
 
 On a single core of **Apple M5**, `dist/meritorder_arm64` clears **1,900,920 market-hours** (`31 carbon prices × 7 fuel/renewable shocks = 217 full-year 8,760-hour counterfactuals`) in:
-- **28.28 ms** on **PJM Interconnection** (`2,344` operating dispatchable generators, `194.7 GW`) — **67.2M cleared market-hours/sec** (**1.25×** faster than matched NEON-C `-O3 -mcpu=native`, **2.56×** faster than Scalar-C `-O3 -fno-tree-vectorize`, **6.10×** faster than vectorized NumPy).
-- **23.33 ms** on **ERCOT (Texas)** (`1,424` operating dispatchable generators, `86.9 GW`, `37.4%` observed wind+solar share) — **81.5M cleared market-hours/sec** (**1.15×** faster than matched NEON-C, **3.31×** faster than Scalar-C, **6.92×** faster than NumPy).
-- **Class A FP64 Parity** against the independent NumPy reference oracle: max relative error **`7.40e-14`** (PJM) and **`7.73e-14`** (ERCOT) across all `3,472` scenario metrics, and **`7.11e-15`** max absolute error across all `8,760` hourly clearing prices (**bit-exact `0.0`** against matched NEON-C on all `8,760` hourly prices and Lerner indices).
+- **29.09 ms** on **PJM Interconnection** (`2,312` operating dispatchable generators, `189.6 GW`) — **65.35M cleared market-hours/sec** (**1.37×** faster than matched NEON-C `-O3 -mcpu=native`, **1.33×** faster than matched Scalar-C `-O3 -fno-tree-vectorize -fno-slp-vectorize`, **6.04×** faster than vectorized NumPy).
+- **24.11 ms** on **ERCOT (Texas)** (`1,424` operating dispatchable generators, `86.9 GW`, `37.4%` observed wind+solar share) — **78.83M cleared market-hours/sec** (**1.28×** faster than matched NEON-C, **1.23×** faster than matched Scalar-C, **6.80×** faster than NumPy).
+- **Class A FP64 Parity** against the independent NumPy reference oracle: max relative error **`9.63e-14`** (PJM) and **`7.73e-14`** (ERCOT) across all `3,689` scenario metrics (`217 × 17`), and **`7.11e-15`** max absolute error across all `8,760` hourly clearing prices (**bit-exact `0.0`** against matched NEON-C on all `8,760` hourly prices and Lerner proxy traces).
 
 ![meritorder-silicon benchmark and counterfactual dashboard](assets/meritorder_benchmark.png)
 
 ---
 
-## 1. Primary-Source US Federal Data (Zero Mock Data)
+## 1. Primary-Source US Federal Data, Assumed Inputs & Data Cleaning
 
-All inputs are constructed directly from four US Federal Government public-domain primary sources and SHA-256 pinned in [`data/manifest.json`](data/manifest.json) (verified read-only by `python3 scripts/fetch_data.py --verify`):
+Fleet capacities, hourly load/VRE telemetry, and fossil fuel prices come from four US Federal Government public-domain primary sources, SHA-256 pinned in [`data/manifest.json`](data/manifest.json) (verified read-only—including all five upstream source hashes, pinned `202513` fuel receipts, and observed 2025 generation receipts—by `python3 scripts/fetch_data.py --verify`):
 
 1. **US EPA eGRID2023 Rev. 2** (`GEN23` + `PLNT23`, June 2025 release):
-   - All operating (`GENSTAT = OP`) dispatchable generators in **PJM** (`2,344` units, `194,680.3 MW`: `102.7 GW` gas, `39.3 GW` coal, `34.5 GW` nuclear, `8.3 GW` hydro, `7.3 GW` oil, `2.6 GW` biomass/other) and **ERCOT** (`1,424` units, `86,855.1 MW`: `64.1 GW` gas, `15.6 GW` coal, `5.1 GW` nuclear, `1.9 GW` hydro/oil/biomass/other).
-   - Joins plant-level nominal heat rates (`PLHTRT`, converted `BTU/kWh -> MMBtu/MWh`) and CO₂ output emission rates (`PLCO2RTA`, converted `lb/MWh -> metric tons CO₂/MWh` via exact factor `0.00045359237`).
+   - Operating (`GENSTAT = OP`) dispatchable generators in **PJM** (`2,312` units, `189,612.9 MW`: `102.7 GW` gas, `39.3 GW` coal, `34.5 GW` nuclear, `7.3 GW` oil, `3.3 GW` conventional hydro, `2.6 GW` biomass/other) and **ERCOT** (`1,424` units, `86,855.1 MW`: `64.1 GW` gas, `15.6 GW` coal, `5.1 GW` nuclear, `1.2 GW` biomass/other, `0.6 GW` hydro, `0.2 GW` oil).
+   - **Technology filtering:** Excludes plant-level `WIND`/`SOLAR`, generator-level intermittent VRE prime movers (`PV`, `WT`, `WS` — entered on the hourly EIA-930 load side), and all storage prime movers including pumped-storage hydro (`PS`), batteries (`BA`), energy storage (`ES`), flywheels (`FW`), compressed air (`CP`, `CE`). Generator-level conventional hydro (`HY`) always maps to `HYDRO` rather than inheriting co-located plant-level gas or nuclear fuel categories.
+   - Joins plant-level nominal heat rates (`PLHTRT`, converted `BTU/kWh -> MMBtu/MWh`) and CO₂ output emission rates (`PLCO2RTA`, converted `lb/MWh -> metric tons CO₂/MWh` via exact `0.00045359237 t/lb`).
 2. **US EIA Form EIA-930 Hourly Electric Grid Monitor (2025 Full Year, 8,760 Hours)**:
-   - Official hourly adjusted gross demand (`Demand (MW) (Adjusted)`) and observed hourly wind + solar net generation for **PJM** (`843.19 TWh` gross load, `160.6 GW` peak, `56.79 TWh` / `6.7%` VRE) and **ERCOT** (`487.91 TWh` gross load, `83.6 GW` peak, `182.28 TWh` / `37.4%` VRE).
-   - Fixed Local Standard Time (EST/CST) alignment yields exact `365 × 24 = 8,760` chronological hours with zero DST discontinuities. Missing telemetry hours (`1h` PJM, `24h` ERCOT) are linearly interpolated and logged in `data/manifest.json`.
-3. **US EIA Monthly Energy Review Table 9.9 (`T09.09`, 2025 Annual Average `202513`)**:
+   - Official hourly adjusted gross demand (`Demand (MW) (Adjusted)`) and observed hourly wind + solar net generation for **PJM** (`843.19 TWh` gross load, `160.6 GW` peak, `56.80 TWh` / `6.74%` VRE) and **ERCOT** (`487.96 TWh` gross load, `83.6 GW` peak, `182.61 TWh` / `37.42%` VRE).
+   - Fixed Local Standard Time (EST/CST) alignment yields `365 × 24 = 8,760` chronological hours with zero DST discontinuities. Contiguous missing telemetry gaps (`1h` in PJM; `24h` on Dec 5 in ERCOT) are filled via exact linear interpolation across demand, wind, and solar separately, with interpolated hour counts logged in `data/manifest.json`.
+   - Observed 2025 EIA-930 adjusted net generation by fuel (coal, natural gas, nuclear, conventional hydro, oil, and net interchange) is extracted directly from the same pinned CSVs and recorded in `data/manifest.json`.
+3. **US EIA Monthly Energy Review Table 9.9 (`T09.09`, strictly pinned to `202513` Annual Average)**:
    - Delivered electric-power sector fossil fuel costs: **Coal `$2.42/MMBtu`** (`CLERDUS`), **Natural Gas `$3.87/MMBtu`** (`NGERDUS`), **Petroleum `$13.18/MMBtu`** (`PAERDUS`, distillate `$18.01/MMBtu` `DKERDUS`).
 4. **FRED Henry Hub Daily Natural Gas Spot Price (`DHHNGSP`)**:
    - 2025 cross-check across `248` trading days (2025 mean `$3.52/MMBtu`, consistent with `$3.87/MMBtu` delivered electric-plant gas cost).
+
+### Assumed Engineering Inputs & eGRID Outlier Cleaning (Transparent Disclosure)
+Because eGRID does not report generator-level Variable O&M, nuclear fuel cost, or biomass feedstock prices—and contains missing/CHP-distorted plant heat-rate and CO₂ outliers—the extractor applies the following fixed, uncalibrated engineering assumptions (all recorded in `data/manifest.json`):
+
+- **Assumed VOM & Non-Fossil Cost Schedule (`$/MWh`):** Nuclear `$9.00` (fuel + VOM, `HR = 0`), Conventional Hydro `$1.50` (`HR = 0`), Coal `$4.50`, Gas Combined-Cycle (`CA`, `CT`, `CS`, `CC` in EIA/eGRID coding) `$2.50`, Gas Peaker (`GT`, `IC`) `$5.50`, Gas Other (`ST`, `FC`, etc.) `$3.50`, Oil `$6.00`, Other/Biomass `$5.00` (with assumed `$3.00/MMBtu` biomass/other feedstock cost).
+- **Physical Sanity Clamps & Within-Grid Fuel-Group Median Imputation:**
+
+| Grid | Heat-Rate Bounds Clamped | Missing Heat Rates Imputed | CO₂-Rate Bounds Clamped | Missing CO₂ Rates Imputed |
+|---|---:|---:|---:|---:|
+| **PJM** (`2,312` units) | 312 | 128 | 166 | 125 |
+| **ERCOT** (`1,424` units) | 127 | 64 | 33 | 61 |
+
+*(Clamp ranges: Coal HR `7.5–16.0`, Gas HR `5.8–16.5`, Oil HR `7.5–18.0`, Other HR `7.0–18.0` MMBtu/MWh; Coal CO₂ `0.65–1.50`, Gas CO₂ `0.28–1.10`, Oil CO₂ `0.50–1.40`, Other CO₂ `0.00–1.20` tCO₂/MWh.)*
 
 ---
 
@@ -39,117 +54,124 @@ For each dispatchable generator $i \in \{0, \dots, G-1\}$ with nameplate capacit
 
 $$MC_i(\tau, m_{\text{gas}}) = HR_i \cdot F_{f(i)}(m_{\text{gas}}) + VOM_i + \tau \cdot e_i$$
 
-where $\tau \in [\$0, \$150/\text{tCO}_2]$ is the carbon price (`31` points in `$5` increments) and $m_{\text{gas}}$ scales delivered natural gas prices (`fuel_id = 3`). Generators are ordered via **deterministic stable InsertionSort(16) + Bottom-Up MergeSort** on $MC_i$, breaking equal-marginal-cost ties strictly by ascending original generator index $i$. Prefix sums build cumulative capacity $S_k = \sum_{j < k} K_j$, cumulative cost $C_k = \sum_{j < k} K_j MC_j$, cumulative emissions $E_k = \sum_{j < k} K_j e_j$, and fuel-specific coal/gas cumulative capacities.
+where $\tau \in [\$0, \$150/\text{tCO}_2]$ is the carbon price (`31` points in `$5` increments) and $m_{\text{gas}}$ scales delivered natural gas prices (`fuel_id = 3`). Generators are ordered via **deterministic stable InsertionSort(16) + Bottom-Up MergeSort** on $MC_i$, breaking equal-marginal-cost ties strictly by ascending original generator index $i$. Prefix sums build cumulative capacity $S_k = \sum_{j < k} K_j$, cumulative dispatch cost $C_k = \sum_{j < k} K_j MC_j$ *(which includes carbon-price payments $\tau \cdot e_j$ rather than separating carbon revenue as a distinct line item)*, cumulative emissions $E_k = \sum_{j < k} K_j e_j$, and fuel-specific coal/gas cumulative capacities.
 
-### 2.2 Exact Hourly Market Clearing (with Partial Marginal Dispatch)
-For hour $t \in \{0, \dots, 8759\}$ under renewable entry multiplier $v \in \{1.00, 1.25, 1.50, 2.00\}$, net dispatchable load is:
+### 2.2 Exact Hourly Market Clearing & Served-Demand Accounting
+For hour $t \in \{0, \dots, 8759\}$ under renewable entry multiplier $v \in \{1.00, 1.25, 1.50, 2.00\}$, scaled VRE is $V_t = v \cdot R_t$, served VRE is $V_{\text{srv}, t} = \min(D_t, V_t)$, and net dispatchable load is:
 
-$$Q_t(v) = \max\big(0,\; D_t - v \cdot R_t\big)$$
+$$Q_t(v) = \max\big(0,\; D_t - V_t\big)$$
 
-where $D_t$ is observed 2025 gross demand and $R_t = W_t + S_t$ is observed 2025 hourly wind + solar generation (preserving exact diurnal solar duck-curve and wind-demand covariance).
-
-- If $Q_t = 0$: clearing price $P_t = 0$, dispatchable cost $= 0$, CO₂ $= 0$.
+- If $Q_t = 0$: clearing price $P_t = 0$, dispatchable served $Q_{\text{srv}, t} = 0$, cost $= 0$, CO₂ $= 0$.
 - If $0 < Q_t \le S_G$: exact lower-bound binary search locates marginal unit $i^* = \min\{i : S_{i+1} \ge Q_t\}$ with partial dispatch $\delta = Q_t - S_{i^*} \in (0, K_{i^*}]$, giving:
-  $$P_t = MC_{i^*}, \qquad \text{Cost}_t = C_{i^*} + \delta \cdot MC_{i^*}, \qquad \text{CO2}_t = E_{i^*} + \delta \cdot e_{i^*}, \qquad \text{PS}_t = P_t Q_t - \text{Cost}_t$$
-- If $Q_t > S_G$ (scarcity): $P_t = \text{VOLL}$ (`$2,000/MWh` PJM, `$5,000/MWh` ERCOT HCAP), $\text{Cost}_t = C_G$, $\text{CO2}_t = E_G$, unmet energy $= Q_t - S_G$.
+  $$P_t = MC_{i^*}, \qquad Q_{\text{srv}, t} = Q_t, \qquad \text{Cost}_t = C_{i^*} + \delta \cdot MC_{i^*}, \qquad \text{CO2}_t = E_{i^*} + \delta \cdot e_{i^*}, \qquad \text{PS}_t = P_t Q_{\text{srv}, t} - \text{Cost}_t$$
+- If $Q_t > S_G$ (scarcity): $P_t = \text{VOLL}$ (`$2,000/MWh` PJM, `$5,000/MWh` ERCOT HCAP), $Q_{\text{srv}, t} = S_G$, $\text{Cost}_t = C_G$, $\text{CO2}_t = E_G$, and unserved energy is $U_t = Q_t - S_G$.
+- **Exact Expenditure Reconciliation:** Consumer electricity expenditure is evaluated strictly on **served** energy $D_{\text{srv}, t} = V_{\text{srv}, t} + Q_{\text{srv}, t} = D_t - U_t$, so that $\text{Pay}_t = P_t D_{\text{srv}, t} \equiv \text{VRE Rev}_t + \text{Cost}_t + \text{PS}_t$ holds identically in every hour (including scarcity). Unserved-energy welfare loss $\text{VOLL} \cdot U_t$ is reported separately as metric 17 (`total_unserved_loss_musd`).
 
-### 2.3 Residual-Demand Slope & Strategic Withholding Lerner Index
-Following the wholesale market-power framework of Borenstein, Bushnell & Wolak (2002) and Wolak (2003), we probe unilateral physical capacity withholding of $\Delta K = 1,000\;\text{MW}$ (shifting residual load facing the competitive fringe to $Q_t^+ = Q_t + \Delta K$):
+### 2.3 System-Stack Withholding Slope & Hypothetical Lerner Proxy
+To probe local supply-stack steepness in the spirit of Borenstein, Bushnell & Wolak (2002) and Wolak (2003), we evaluate a unilateral system-stack shift of $\Delta K = 1,000\;\text{MW}$ ($Q_t^+ = Q_t + \Delta K$):
 
 $$\sigma_t = \frac{P(Q_t + \Delta K) - P(Q_t)}{\Delta K} \;\Big(\frac{\text{\$/MWh}}{\text{MW}}\Big), \qquad L_t = \begin{cases} \min\!\Big(1,\; \dfrac{s_{\text{firm}} \cdot Q_t \cdot \sigma_t}{P_t}\Big), & P_t > 0 \text{ and } Q_t > 0 \\ 0, & \text{otherwise} \end{cases}$$
 
-where $s_{\text{firm}} = 0.15$ represents a 15% strategic dominant-supplier share. On flat combined-cycle plateaus $\sigma_t \approx \$0.07/\text{GW}$ and $L_t \approx 0.02\text{–}0.03$; near steep gas-peaker/oil hockey-stick elbows, $\sigma_t$ spikes and hourly $L_t$ reaches `0.58–0.81`.
+where $s_{\text{firm}} = 0.15$ is an illustrative 15% share parameter. Because eGRID does not separate firm-level ownership portfolios or fringe vs. strategic capacity, $L_t$ is a **hypothetical system-stack withholding proxy** measuring local stack convexity rather than a firm-identified residual-demand or Nash Supply-Function Equilibrium markup.
 
 ---
 
 ## 3. Empirical Counterfactual Findings (2025 US Grids)
 
-### 3.1 Baseline Validation Against Observed 2025 EIA-930 Generation
-Without any empirical calibration parameters, the pure first-principles merit-order model closely reproduces observed 2025 EIA-930 coal dispatch:
-- **PJM**: Modeled baseline coal = **`156.2 TWh`** vs observed 2025 EIA-930 coal = **`145.9 TWh`** (`+7.1%`); baseline average clearing price = **`$30.87/MWh`** (load-weighted `$31.05/MWh`).
-- **ERCOT**: Modeled baseline coal = **`66.4 TWh`** vs observed 2025 EIA-930 coal = **`63.2 TWh`** (`+5.1%`); modeled gas = **`181.1 TWh`** vs observed **`199.6 TWh`**; baseline average clearing price = **`$31.58/MWh`**.
+### 3.1 Baseline Comparison Against Observed 2025 EIA-930 Generation Receipts
+All observed 2025 EIA-930 adjusted generation totals below are extracted directly from the pinned EIA-930 CSVs and recorded in [`data/manifest.json`](data/manifest.json):
+
+| Grid | Coal Modeled vs Observed (TWh) | Gas Modeled vs Observed (TWh) | Nuclear 100% Nameplate vs Observed (TWh) | Hydro 100% Nameplate vs Observed (TWh) | Observed Net Interchange (TWh) | Modeled Avg / Load-Wtd Price |
+|---|---:|---:|---:|---:|---:|---:|
+| **PJM** | `110.3` vs `145.9` (`-24.4%`) | `334.4` vs `366.6` (`-8.8%`) | `301.9` vs `270.8` | `28.8` vs `15.5` | `+18.0` (net export) | `$30.28` / `$30.45/MWh` |
+| **ERCOT** | `41.8` vs `63.2` (`-33.8%`) | `205.5` vs `199.6` (`+2.9%`) | `45.0` vs `41.9` | `4.8` vs `0.5` | `-0.3` | `$30.56` / `$30.73/MWh` |
+
+The baseline deviations reflect three structural abstractions of a pure convex single-node merit-order model: (1) nuclear and conventional hydro run at 100% of nameplate (`+44.4 TWh` above observed PJM nuclear+hydro and `+7.4 TWh` above observed ERCOT nuclear+hydro), displacing fossil output; (2) PJM exported `+18.0 TWh` net in 2025, which raises observed in-footprint fossil output relative to in-footprint load; and (3) without coal minimum-load/startup unit-commitment constraints, combined-cycle gas (`$2.50/MWh` VOM) displaces coal whenever $MC_{\text{CCGT}} < MC_{\text{coal}}$.
 
 ### 3.2 Carbon-Price Abatement & Coal-to-Gas Switching (`$0 -> $150/tCO₂`, Baseline Fuels & VRE)
 
-| Carbon Price $\tau$ | PJM Avg Price | PJM CO₂ (Mt) | PJM Coal (TWh) | PJM Gas (TWh) | PJM Lerner $L$ | ERCOT Avg Price | ERCOT CO₂ (Mt) | ERCOT Coal (TWh) | ERCOT Gas (TWh) | ERCOT Slope ($/GW) |
+| Carbon Price $\tau$ | PJM Avg Price | PJM CO₂ (Mt) | PJM Coal (TWh) | PJM Gas (TWh) | PJM Proxy $L$ | ERCOT Avg Price | ERCOT CO₂ (Mt) | ERCOT Coal (TWh) | ERCOT Gas (TWh) | ERCOT Slope ($/GW) |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **$0/tCO₂** | $30.87 | 241.30 | 156.2 | 244.2 | 0.0291 | $31.58 | 131.11 | 66.4 | 181.1 | $0.15 |
-| **$10/tCO₂** | $36.58 | 164.12 | 28.3 | 372.1 | 0.0449 | $37.08 | 96.83 | 10.3 | 236.8 | $0.25 |
-| **$25/tCO₂** | $43.57 | **155.00** | **12.4** | 385.8 | 0.0662 | $43.81 | **92.15** | **2.4** | 243.9 | $0.40 |
-| **$50/tCO₂** | $54.44 | 150.50 | 3.7 | 392.6 | 0.0811 | $54.15 | 90.52 | 0.1 | 245.4 | $0.54 |
-| **$100/tCO₂** | $75.28 | 148.92 | 0.7 | 394.6 | 0.0886 | $74.22 | 90.00 | 0.0 | 245.3 | $0.74 |
-| **$150/tCO₂** | $95.97 | **148.71** | 0.4 | 395.0 | 0.0922 | $94.12 | **89.37** | 0.0 | 245.3 | $0.91 |
+| **$0/tCO₂** | $30.28 | 228.32 | 110.3 | 334.4 | 0.0279 | $30.56 | 114.86 | 41.8 | 205.5 | $0.16 |
+| **$10/tCO₂** | $35.78 | 181.13 | 28.1 | 416.7 | 0.0533 | $35.71 | 94.76 | 7.2 | 240.0 | $0.27 |
+| **$25/tCO₂** | $43.20 | **174.87** | **17.3** | 425.5 | 0.0817 | $42.33 | **91.68** | **2.1** | 244.1 | $0.41 |
+| **$50/tCO₂** | $54.72 | 169.38 | 5.8 | 435.0 | 0.0967 | $52.66 | 90.27 | 0.1 | 245.1 | $0.55 |
+| **$100/tCO₂** | $76.47 | 167.41 | 1.4 | 438.2 | 0.1080 | $72.72 | 89.81 | 0.0 | 245.1 | $0.75 |
+| **$150/tCO₂** | $97.99 | **167.24** | 0.7 | 438.8 | 0.1114 | $92.62 | **89.27** | 0.0 | 245.1 | $0.96 |
 
-- **Sharp coal-to-gas cliff at `$10–$25/tCO₂`:** At 2025 fuel prices (`$2.42` coal vs `$3.87/MMBtu` gas), just **`$25/tCO₂`** slashes PJM coal output by **92%** (`156.2 -> 12.4 TWh`) and cuts PJM annual CO₂ by **86.30 Mt (-35.8%)** (and ERCOT coal by **96%**, cutting CO₂ by **38.96 Mt / -29.7%**).
-- **Gas-floor abatement plateau:** Raising the carbon tax 6× further from `$25` to `$150/tCO₂` yields only **6.29 Mt** of additional PJM abatement (and **2.78 Mt** in ERCOT) because fixed dispatchable capacity has already exhausted coal-to-gas switching—further decarbonization requires zero-carbon entry or demand response.
+- **Sharp coal-to-gas cliff at `$10–$25/tCO₂`:** At 2025 fuel prices (`$2.42` coal vs `$3.87/MMBtu` gas), **`$25/tCO₂`** cuts modeled PJM coal output by **84.3%** (`110.3 -> 17.3 TWh`) and PJM annual CO₂ by **53.45 Mt (-23.4%)** (and ERCOT coal by **95.0%**, cutting CO₂ by **23.18 Mt / -20.2%**).
+- **Gas-floor abatement plateau:** Raising the carbon price 6× further from `$25` to `$150/tCO₂` yields only **7.63 Mt** of additional PJM abatement (and **2.41 Mt** in ERCOT) because fixed dispatchable capacity has already exhausted coal-to-gas switching—deeper decarbonization requires zero-carbon entry or demand response.
 
 ### 3.3 Wind/Solar Entry Price Suppression & Renewable Cannibalization ($\tau = \$0/\text{tCO}_2$)
 
-| Counterfactual Shock ($\tau = \$0$) | PJM Price | PJM CO₂ (Mt) | PJM Pay ($B) | PJM Lerner | ERCOT Price | ERCOT CO₂ (Mt) | ERCOT Pay ($B) | ERCOT VRE Rev ($M) | ERCOT Thermal PS ($M) |
+| Counterfactual Shock ($\tau = \$0$) | PJM Price | PJM CO₂ (Mt) | PJM Gross Pay ($B) | PJM Proxy $L$ | ERCOT Price | ERCOT CO₂ (Mt) | ERCOT Gross Pay ($B) | ERCOT VRE Rev ($M) | ERCOT Stack PS ($M) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Baseline (1.00× Gas, 1.00× VRE)** | $30.87 | 241.30 | $26.18 | 0.0291 | $31.58 | 131.11 | $15.49 | $5,680.8 | $1,845.5 |
-| **+25% Wind & Solar Entry** | $30.77 | 231.72 | $26.09 | 0.0284 | $30.34 | 104.56 | $14.92 | $6,709.0 | $1,630.1 |
-| **+50% Wind & Solar Entry** | $30.66 | 222.20 | $26.00 | 0.0275 | $27.61 | 82.26 | $13.68 | $6,962.3 | $1,393.8 |
-| **+100% Wind & Solar Entry** | $30.40 | 203.85 | $25.78 | 0.0283 | **$20.27** | **51.81** | **$10.12** | **$5,700.0** | **$958.5** |
-| **Low Gas (-40%)** | $22.44 | 157.37 | $19.30 | 0.0866 | $22.28 | 93.68 | $11.01 | $3,954.3 | $1,521.3 |
-| **High Gas (+75%)** | $42.71 | 353.23 | $37.00 | **0.1327** | $47.10 | 177.14 | $23.36 | $8,251.4 | $4,802.4 |
+| **Baseline (1.00× Gas, 1.00× VRE)** | $30.28 | 228.32 | $25.67 | 0.0279 | $30.56 | 114.86 | $15.00 | $5,507.1 | $1,834.1 |
+| **+25% Wind & Solar Entry** | $30.18 | 219.75 | $25.58 | 0.0259 | $29.28 | 91.33 | $14.40 | $6,478.1 | $1,614.3 |
+| **+50% Wind & Solar Entry** | $30.09 | 211.30 | $25.50 | 0.0246 | $26.62 | 71.64 | $13.19 | $6,715.5 | $1,376.3 |
+| **+100% Wind & Solar Entry** | $29.90 | 195.17 | $25.33 | 0.0239 | **$19.52** | **45.04** | **$9.75** | **$5,499.1** | **$943.5** |
+| **Low Gas (-40%)** | $21.46 | 175.81 | $18.57 | 0.1017 | $20.77 | 92.76 | $10.28 | $3,687.3 | $1,451.8 |
+| **High Gas (+75%)** | $44.40 | 381.03 | $38.21 | **0.1153** | $45.73 | 176.99 | $22.67 | $8,036.3 | $4,541.6 |
 
-- **Merit-Order Price Suppression (Sensfuß et al. 2008):** Doubling ERCOT wind+solar (`37.4%` base share) cuts average wholesale prices by **-35.8%** (`$31.58 -> $20.27/MWh`), transfers **$5.37 Billion/year** to consumers (`$15.49B -> $10.12B`), halves thermal producer surplus (`$1,845.5M -> $958.5M`, `-48.1%`), and cuts CO₂ by **-60.5%** (`131.11 -> 51.81 Mt`).
-- **Renewable Revenue Cannibalization (Hirth 2013):** Doubling ERCOT VRE from `1.00×` to `2.00×` increases aggregate VRE market revenue by only **+0.3%** (`$5,680.8M -> $5,700.0M`)—after peaking at `1.50×` (`$6,962.3M`)—because incremental solar/wind pushes midday/windy clearing prices to the nuclear/zero-marginal-cost floor.
-- **Fuel-Price-Driven Market Power:** A `+75%` natural gas spike pushes coal below gas in PJM, steepening the marginal gas-peaker slope by **6.7×** (`$0.07 -> $0.47/GW`) and jumping mean strategic Lerner index **4.6×** (`0.0291 -> 0.1327`).
+- **Merit-Order Price Suppression & Gross Expenditure Decomposition (Sensfuß et al. 2008):** Doubling ERCOT wind+solar (`37.4%` base share) cuts average wholesale prices by **-36.1%** (`$30.56 -> $19.52/MWh`) and reduces modeled **gross electricity expenditure** by **`$5.25B/year`** (`$15.00B -> $9.75B`), while cutting CO₂ by **-60.8%** (`114.86 -> 45.04 Mt`). That `$5.246B` gross expenditure reduction decomposes exactly into: **`$4.348B`** in avoided dispatchable generation cost (`$7,656.1M -> $3,308.5M`), **`$0.891B`** (`-48.6%`) reduction in dispatchable stack producer surplus (`$1,834.1M -> $943.5M` — note: stack producer surplus includes nuclear and hydro as well as fossil thermal units), and **`$0.008B`** (`-0.1%`) lower aggregate VRE revenue (`$5,507.1M -> $5,499.1M`). Capital costs of building the additional renewable capacity are omitted, so gross expenditure reduction is not a net consumer welfare gain.
+- **Renewable Revenue Cannibalization (Hirth 2013):** Doubling ERCOT VRE from `1.00×` to `2.00×` actually leaves aggregate VRE market revenue slightly *below* baseline (**`-0.1%`**, `$5,507.1M -> $5,499.1M`)—after peaking at `1.50×` (`$6,715.5M`)—because incremental solar/wind pushes midday and windy clearing prices down to the nuclear/zero-marginal-cost floor.
+- **Fuel-Price-Driven Stack Steepening:** A `+75%` natural gas spike pushes coal below gas in PJM, steepening the mean system-stack slope by **`7.14×`** (`$0.0600 -> $0.4284/GW`) and raising the mean hypothetical withholding proxy **`4.13×`** (`0.0279 -> 0.1153`).
 
 ---
 
 ## 4. Matched Benchmarks & FP64 Parity Audit (Apple M5)
 
-Interleaved `15`-repetition native benchmark (`5` warmups, rotating `[ARM64+NEON, NEON-C, Scalar-C]` every rep) + `5`-rep single-threaded NumPy oracle (`OPENBLAS_NUM_THREADS=1`). Full receipts live in [`data/benchmark_results.json`](data/benchmark_results.json).
+Interleaved `15`-repetition native benchmark (`5` warmups, rotating `[ARM64+NEON, NEON-C, Scalar-C]` every rep) + `5`-rep single-threaded NumPy oracle (`OPENBLAS_NUM_THREADS=1`). All three native engines implement the **exact same algorithm and data layout**: deterministic InsertionSort(16)+MergeSort, 64-byte `UnitRec` AoS records, and lockstep 4-way branchless binary search. Full receipts live in [`data/benchmark_results.json`](data/benchmark_results.json).
 
-### PJM Interconnection (`G = 2,344`, `H = 8,760`, `217` scenarios = `1,900,920` cleared market-hours)
+### PJM Interconnection (`G = 2,312`, `H = 8,760`, `217` scenarios = `1,900,920` cleared market-hours)
 
 | Engine | Compiler / Flags | Live `CNTFRQ_EL0` | Median Compute | Throughput | Speedup vs ARM64 | Max Rel Err (Scenarios) | Max Abs Err (8,760h Price) | Parity Class |
 |---|---|---:|---:|---:|---:|---:|---:|:---:|
-| **`dist/meritorder_arm64`** | Raw Python AArch64+NEON (`16,637 B`) | `24 MHz` | **28.28 ms** | **67.22 M hr/s** | **1.00×** | `7.40e-14` | `7.11e-15` | **A** |
-| `build/meritorder_c_simd` | `clang -O3 -mcpu=native` (`<arm_neon.h>`) | `1,000 MHz` | 35.28 ms | 53.88 M hr/s | 1.25× slower | `7.40e-14` | `7.11e-15` | **A** |
-| `build/meritorder_c` | `clang -O3 -fno-tree-vectorize -fno-slp-vectorize` | `1,000 MHz` | 72.33 ms | 26.28 M hr/s | 2.56× slower | `1.36e-13` | `7.11e-15` | **A** |
-| Python NumPy Oracle | `numpy 2.5.5` (`mergesort` + `searchsorted`) | wall `ns` | 172.53 ms | 11.02 M hr/s | 6.10× slower | reference | reference | — |
+| **`dist/meritorder_arm64`** | Raw Python AArch64+NEON (`16,637 B`) | `24 MHz` | **29.09 ms** | **65.35 M hr/s** | **1.00×** | `9.63e-14` | `7.11e-15` | **A** |
+| `build/meritorder_c_simd` | `clang -O3 -mcpu=native` (`<arm_neon.h>`) | `1,000 MHz` | 39.74 ms | 47.83 M hr/s | 1.37× slower | `9.63e-14` | `7.11e-15` | **A** |
+| `build/meritorder_c` | `clang -O3 -fno-tree-vectorize -fno-slp-vectorize` | `1,000 MHz` | 38.76 ms | 49.04 M hr/s | 1.33× slower | `1.27e-13` | `7.11e-15` | **A** |
+| Python NumPy Oracle | `numpy 2.5.5` (`mergesort` + `searchsorted`) | wall `ns` | 175.66 ms | 10.82 M hr/s | 6.04× slower | reference | reference | — |
 
 ### ERCOT Texas Grid (`G = 1,424`, `H = 8,760`, `217` scenarios = `1,900,920` cleared market-hours)
 
 | Engine | Compiler / Flags | Live `CNTFRQ_EL0` | Median Compute | Throughput | Speedup vs ARM64 | Max Rel Err (Scenarios) | Max Abs Err (8,760h Price) | Parity Class |
 |---|---|---:|---:|---:|---:|---:|---:|:---:|
-| **`dist/meritorder_arm64`** | Raw Python AArch64+NEON (`16,637 B`) | `24 MHz` | **23.33 ms** | **81.48 M hr/s** | **1.00×** | `7.73e-14` | `7.11e-15` | **A** |
-| `build/meritorder_c_simd` | `clang -O3 -mcpu=native` (`<arm_neon.h>`) | `1,000 MHz` | 26.85 ms | 70.79 M hr/s | 1.15× slower | `7.73e-14` | `7.11e-15` | **A** |
-| `build/meritorder_c` | `clang -O3 -fno-tree-vectorize -fno-slp-vectorize` | `1,000 MHz` | 77.31 ms | 24.59 M hr/s | 3.31× slower | `1.36e-13` | `7.11e-15` | **A** |
-| Python NumPy Oracle | `numpy 2.5.5` (`mergesort` + `searchsorted`) | wall `ns` | 161.33 ms | 11.78 M hr/s | 6.92× slower | reference | reference | — |
+| **`dist/meritorder_arm64`** | Raw Python AArch64+NEON (`16,637 B`) | `24 MHz` | **24.11 ms** | **78.83 M hr/s** | **1.00×** | `7.73e-14` | `7.11e-15` | **A** |
+| `build/meritorder_c_simd` | `clang -O3 -mcpu=native` (`<arm_neon.h>`) | `1,000 MHz` | 30.82 ms | 61.68 M hr/s | 1.28× slower | `7.73e-14` | `7.11e-15` | **A** |
+| `build/meritorder_c` | `clang -O3 -fno-tree-vectorize -fno-slp-vectorize` | `1,000 MHz` | 29.67 ms | 64.07 M hr/s | 1.23× slower | `1.37e-13` | `7.11e-15` | **A** |
+| Python NumPy Oracle | `numpy 2.5.5` (`mergesort` + `searchsorted`) | wall `ns` | 163.87 ms | 11.60 M hr/s | 6.80× slower | reference | reference | — |
 
-> **Hardware Counter Verification Note:** On Apple M5 / macOS 27, binaries built with `LC_BUILD_VERSION` macOS 14.0 (`dist/meritorder_arm64`) observe a virtualized `CNTFRQ_EL0 = 24,000,000 Hz`, while binaries linked against the native macOS SDK (`build/meritorder_c*`) observe `CNTFRQ_EL0 = 1,000,000,000 Hz`. Reading live `CNTFRQ_EL0` per binary with overflow-safe `(ticks / freq) * 1e9 + ((ticks % freq) * 1e9) / freq` guarantees exact nanosecond timing on every SDK target and agrees with external Python wall-clock timing (`30.26 ms` vs `28.28 ms` compute + ~2.0 ms process spawn/I/O).
+> **Hardware Counter Verification Note:** On Apple M5 / macOS 27, binaries built with `LC_BUILD_VERSION` macOS 14.0 (`dist/meritorder_arm64`) observe a virtualized `CNTFRQ_EL0 = 24,000,000 Hz`, while binaries linked against the native macOS SDK (`build/meritorder_c*`) observe `CNTFRQ_EL0 = 1,000,000,000 Hz`. Reading live `CNTFRQ_EL0` per binary with overflow-safe `(ticks / freq) * 1e9 + ((ticks % freq) * 1e9) / freq` produces exact nanosecond timings matching external Python wall-clock timing (`31.36 ms` wall vs `29.09 ms` compute on PJM, `26.26 ms` vs `24.11 ms` on ERCOT, + ~2.2 ms process spawn/I/O).
 
 ---
 
-## 5. ARM64+NEON Microarchitecture & Safety Guarantees
+## 5. ARM64+NEON Architecture & Native Safety Guarantees
 
-- **Binary Footprint:** `16,637 B` total (`6,224 B` `__text` = `1,556` instructions, `73 B` `__const`, SHA-256 `4ecb87ddb9ebec449f182cfd34ff59533751eeb50d04705431b0c5cc9fb59f05`), **108 genuine NEON `.2d` opcodes** + **71 NEON `.16b` opcodes**, zero undefined symbols (`nm -u` empty), valid ad-hoc `codesign -vvv`.
+- **Binary Footprint:** `16,637 B` total (`6,816 B` `__text` = `1,704` instructions, `73 B` `__const`, SHA-256 `e8c0c72473138a314cb2d65c46c918717a91d6f8a30697058ab85b5f7b4a28cc`), **112 genuine NEON `.2d` opcodes** + **72 NEON `.16b` opcodes**, zero undefined symbols (`nm -u` empty), valid ad-hoc `codesign -vvv`.
+  - *Mach-O loader note:* `silicon/macho.py` emits the macOS-required `LC_LOAD_DYLIB` entry for `/usr/lib/libSystem.B.dylib` so `dyld` initializes the process cleanly on modern macOS, while importing **zero** `libc`/`libm` symbols—every file, memory, and exit operation calls XNU directly via `svc #0x80`.
 - **Single-Cache-Line `UnitRec` + 4-Way Branchless Binary Search:**
-  - `cum_k[1..G]` (`18.7 KB` for PJM) stays 100% resident in Apple M5's L1D cache.
-  - Each 2-hour lockstep iteration executes **4 interleaved branchless binary searches** (`fcmp` + `csel mi`, fixed `bit_length(G-1)` iterations, zero branch mispredictions) for `(Q_t, Q_{t+1}, Q_t+\Delta K, Q_{t+1}+\Delta K)`.
-  - Per-unit prefix-sum gather fields (`cum_k, s_mc, cum_c, cum_e, s_co2, cum_coal, cum_gas, fid`) are packed into one **64-byte cache-line-aligned record**, eliminating 8× scattered cache-line misses.
-  - All 15 scenario accumulators stay permanently pinned in `v16..v30` with constants in `v8..v15`—zero register spilling inside the 8,760-hour clearing loop (the primary source of our **1.15–1.25×** lead over matched `clang -O3` NEON-C using the exact same `UnitRec` layout).
-- **Hardened Input Validation & Deterministic Exit Codes:**
-  - `0`: success; `1`: usage (`argc != 3`); `2`: input open/fstat/lseek/mmap error; `3`: invalid header/bounds/size mismatch; `4`: input==output aliasing (`strcmp` + `(st_dev, st_ino)` `stat64` check *before* `O_TRUNC`) or output open error; `5`: write error; `6`: scratchpad `mmap` error; `7`: payload finiteness (`(bits & 0x7FF0000000000000) == 0x7FF0000000000000` rejecting both `NaN` and `±Inf`) or domain violation (`cap <= 0`, negative load/VRE/cost, `fuel_id >= n_fuels`).
-  - Zero `.long`/`udf` encodings, zero `fmaxnm`/`fminnm`/`b.lt`/`b.le`, zero `x18` misuse, zero `reg-31`/`SP` hazards verified across the entire `otool -tvj` disassembly.
+  - `cum_k[1..G]` (`18.5 KB` for PJM, `11.4 KB` for ERCOT) is searched in lockstep 4-way branchless binary searches (`fcmp` + `csel mi`, fixed `bit_length(G-1)` steps + strict `[0, G-1]` index clamp) for `(Q_t, Q_{t+1}, Q_t+\Delta K, Q_{t+1}+\Delta K)`.
+  - Per-unit gather fields (`cum_k, s_mc, cum_c, cum_e, s_co2, cum_coal, cum_gas, fid`) are packed into one **64-byte aligned record**.
+  - All 15 scenario accumulators stay pinned in `v16..v30` and 7 scenario constants in `v8..v15`, while `cum_gas[G]` and `q_plus` use 2 stack slots (`[SP+128]` and `[SP+144]`). (We have not collected hardware PMU counters attributing the exact fraction of our `1.23–1.37×` measured speedup over matched C to register allocation vs. instruction scheduling vs. lane-shuffle elimination.)
+- **Hardened Input/Output Safety & Deterministic Exit Codes (Identical Across All 3 Native Engines):**
+  - **Private Immutable Input Copy:** Reads the input file into private `MAP_PRIVATE | MAP_ANON` memory before validation and closes the file descriptor—eliminating post-validation TOCTOU mutation and `SIGBUS` truncation hazards.
+  - **TOCTOU-Free Output Aliasing Guard:** Opens the destination **without** `O_TRUNC` (`O_WRONLY | O_CREAT`), calls `fstat64` on the open descriptor (failing closed on any `fstat` error), compares `(st_dev, st_ino)` against the input descriptor, and calls `ftruncate(ofd, 0)` only after proving distinct inodes—preventing symlink/hardlink/race truncation. All read/ftruncate/write loops retry `EINTR`.
+  - **Post-Compute Finiteness Guard:** Checks both intermediate per-scenario stack totals (`s_max`, `cum_c[G]`, `cum_e[G]`, `s_mc[G-1]`) and every output FP64 word before writing to disk; any `NaN` or `±Inf` arithmetic overflow exits with code `7` (never writes corrupt output or exits `0`).
+  - **Exact Exit Codes:** `0` success; `1` usage (`argc != 3`); `2` input open/fstat/read/EOF/too-short error; `3` invalid header/bounds/size mismatch; `4` output aliasing or output open/`fstat` error; `5` `ftruncate`/write error; `6` anonymous `mmap` failure; `7` input domain violation or input/output `NaN`/`±Inf`.
+  - **Disassembly Audit (`tests/test_binary_hygiene.py`):** Zero `.long`/`udf` encodings, zero `fmaxnm`/`fminnm`/`b.lt`/`b.le`, zero `x18` misuse, exhaustive `sp`/reg-31 validation across every opcode, zero `[xzr]`/`[wzr]` memory bases, and verified `mmap` carry-flag exit-6 guards.
 
 ---
 
 ## 6. Scope, Limitations & Where We Lose
 
-1. **Single-Node Convex Merit-Order Approximation (No Transmission / DC-OPF):** Both PJM and ERCOT are modeled as single copper-plate balancing zones without nodal transmission constraints, line losses, or locational marginal price (LMP) congestion spreads (e.g., West Texas wind curtailment pockets or PJM Eastern Hub constraints).
-2. **No Unit Commitment, Ramping, Startup Costs, or Minimum Stable Load:** Generators dispatch continuously from `0` to `NAMEPCAP` hour-by-hour without inter-temporal constraints (minimum up/down times, coal/nuclear start-up costs, or ramp-rate limits). In reality, coal plants often self-schedule at minimum load overnight rather than cycling off, which dampens short-run coal-to-gas switching slightly relative to a pure convex merit-order stack.
-3. **Average Plant Heat Rates & Nameplate Capacity:** eGRID2023 reports annual plant-level average heat rates (`PLHTRT`) and generator nameplate capacities (`NAMEPCAP`) rather than multi-segment incremental heat-rate curves, ambient seasonal derates, or stochastic forced-outage draws (EFOR). Consequently, modeled scarcity hours are `0` at baseline (`Peak Net Load < Nameplate`), whereas real markets experience occasional forced-outage scarcity spikes.
-4. **No Battery Storage Arbitrage or Hydro Reservoir Optimization:** Grid-scale batteries (rapidly expanding in ERCOT) and pumped-storage/conventional hydro are not inter-temporally optimized across hours; storage is excluded from the thermal stack and hydro dispatches at fixed low VOM.
-5. **Non-Equilibrium Static Bids & Exogenous Demand:** Carbon-price and VRE-entry counterfactuals hold competitive cost-based offers and hourly gross load fixed. Our Lerner index $L_t$ measures the *local unilateral withholding incentive* (first-order markup implied by residual-demand slope at competitive dispatch) rather than solving a full Nash Supply-Function Equilibrium (SFE) or multi-firm Cournot game.
+1. **Single-Node Copper-Plate Approximation (No Transmission / DC-OPF or Net Interchange):** Both PJM and ERCOT are modeled as single balancing zones without nodal transmission constraints, congestion spreads, or inter-regional imports/exports (in 2025, EIA-930 observed net interchange was `+18.0 TWh` net exports in PJM and `-0.3 TWh` in ERCOT).
+2. **No Unit Commitment, Ramping, Startup Costs, or Minimum Stable Load:** Generators dispatch continuously from `0` to `NAMEPCAP` hour-by-hour. In practice, coal plants frequently self-schedule overnight at minimum stable load rather than shutting down, which is why observed 2025 coal generation exceeds our pure convex merit-order baseline.
+3. **100% Nameplate Nuclear & Conventional Hydro, Average Plant Heat Rates, Zero Forced Outages:** Nuclear (`34.5 GW` PJM -> `301.9 TWh` vs `270.8 TWh` observed; `5.1 GW` ERCOT -> `45.0 TWh` vs `41.9 TWh` observed) and conventional hydro (`3.3 GW` PJM -> `28.8 TWh` vs `15.5 TWh` observed; `0.6 GW` ERCOT -> `4.8 TWh` vs `0.5 TWh` observed) are dispatched up to 100% of nameplate capacity without refueling outages, hydro seasonality, ambient thermal derates, or stochastic forced outages (EFOR). Consequently, modeled baseline scarcity hours are `0` (`Peak Net Load < Nameplate`), whereas real grids experience occasional outage-driven scarcity spikes.
+4. **No Storage Arbitrage & Excluded Technologies:** Grid-scale batteries (`BA`/`ES`/`FW`/`CP`/`CE`), pumped-storage hydro (`PS`), and generator-level VRE (`PV`/`WT`/`WS`) are excluded from the dispatchable stack (wind and solar enter through observed hourly EIA-930 telemetry).
+5. **Non-Equilibrium Static Bids, Exogenous Demand & Omitted Capex:** Counterfactuals hold competitive cost-based offers and hourly gross load fixed, omit capital costs of new VRE entry, and compute a hypothetical system-stack withholding proxy ($L_t$) rather than a firm-identified Nash Supply-Function Equilibrium.
 6. **Where We Lose to Compilers & General Tools:**
-   - **Portability:** `dist/meritorder_arm64` targets macOS Apple Silicon (`arm64` XNU) exclusively. On Linux/x86-64/Windows, use the matched C implementations (`baselines/c/meritorder_c*.c`, which include `#if defined(__aarch64__)` portable guards) or `baselines/python/oracle_meritorder.py`.
-   - **Honest NEON-C Comparison:** On our matched 64-byte `UnitRec` algorithm, `dist/meritorder_arm64` beats `clang -O3 -mcpu=native` NEON-C by **1.25×** (PJM) and **1.15×** (ERCOT) because hand-allocated `v16..v30` accumulators avoid register spills inside the 8,760-hour clearing loop. However, for problems with irregular control flow, multi-threaded OpenMP/GCD fan-out, or frequent schema evolution (e.g., adding MILP unit commitment or DC-OPF nodal constraints), maintaining a hand-emitted AArch64 binary has much higher engineering cost than C/Rust/Julia/Gurobi.
+   - **Portability:** `dist/meritorder_arm64` targets macOS Apple Silicon (`arm64` XNU) exclusively. On Linux/x86-64/Windows, use the matched C implementations (`baselines/c/meritorder_c*.c`) or `baselines/python/oracle_meritorder.py`.
+   - **Engineering Maintainability:** While `dist/meritorder_arm64` beats matched `clang -O3 -mcpu=native` C by `1.23–1.37×` on this fixed merit-order workload, adding irregular control flow, multi-threaded fan-out, MILP unit commitment, or DC-OPF nodal constraints is far faster to develop and maintain in C/Rust/Julia/Gurobi than in hand-emitted AArch64 machine code.
 
 ---
 

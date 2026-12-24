@@ -53,13 +53,36 @@ def test_disassembly_neon_and_safety_guards() -> None:
     bad_x18 = [ln for ln in instr_lines if x18_re.search(ln)]
     assert not bad_x18, "Platform register x18/w18 misuse found:\n" + "\n".join(bad_x18[:10])
 
-    # Reg-31 / SP / XZR / WZR hazard scan across entire disassembly
-    reg31_bad = re.compile(
-        r"\b(mov\s+[xw]\d+,\s*sp|orr\s+[^,]+,\s*[^,]+,\s*sp|sub\s+[xw]\d+,\s*[xw]\d+,\s*sp|"
-        r"add\s+[xw]\d+,\s*[xw]\d+,\s*sp)\b"
+    # Exhaustive reg-31 / SP / XZR / WZR hazard audit across EVERY opcode in the binary:
+    # `sp` is permitted ONLY in immediate stack adjustment (`add/sub sp|xN, sp, #imm`)
+    # or as the base register inside `[sp...]` for `stp/ldp/str/ldr`.
+    sp_word_re = re.compile(r"\bsp\b")
+    valid_sp_re = re.compile(
+        r"^\t(add|sub)\t(sp|x\d+),\s*sp,\s*#0x[0-9a-fA-F]+$"
+        r"|^\t(stp|ldp|str|ldr)\t[^[]+\[sp(?:,\s*#-?0x[0-9a-fA-F]+)?\](?:!|,\s*#0x[0-9a-fA-F]+)?$"
     )
-    bad_r31 = [ln for ln in instr_lines if reg31_bad.search(ln)]
-    assert not bad_r31, "Reg-31 / SP hazards found:\n" + "\n".join(bad_r31[:10])
+    bad_sp: list[str] = []
+    for ln in instr_lines:
+        parts = ln.split("\t", 2)
+        body = parts[2] if len(parts) >= 3 else ""
+        # Re-prefix single tab so regex matches mnemonic\toperands cleanly
+        norm = "\t" + body.strip()
+        if sp_word_re.search(norm) and not valid_sp_re.match(norm):
+            bad_sp.append(ln)
+    assert not bad_sp, "Disallowed SP / reg-31 usages found:\n" + "\n".join(bad_sp[:10])
+
+    # Never dereference xzr/wzr as a memory base pointer
+    bad_zr_mem = [ln for ln in instr_lines if re.search(r"\[[xw]zr\b", ln)]
+    assert not bad_zr_mem, "XZR/WZR used as memory base:\n" + "\n".join(bad_zr_mem[:10])
+
+    # Verify every SYS_mmap (#0xc5) syscall checks carry flag (b.lo) and routes failure to exit(6)
+    mmap_idxs = [i for i, ln in enumerate(instr_lines) if "#0xc5" in ln]
+    assert len(mmap_idxs) >= 3, f"Expected >= 3 SYS_mmap sites, got {len(mmap_idxs)}"
+    for idx in mmap_idxs:
+        window = "\n".join(instr_lines[idx : idx + 7])
+        assert "svc\t#0x80" in window and "b.lo" in window and "#0x6" in window, (
+            f"SYS_mmap at line {idx} missing carry-flag exit(6) guard:\n{window}"
+        )
 
     # Hardware timer instructions present
     cntvct = [ln for ln in instr_lines if "CNTVCT_EL0" in ln]
@@ -92,33 +115,40 @@ def test_manifest_pinned_hashes_readonly() -> None:
             f"got {actual_sha} ({actual_bytes} B)"
         )
 
+    # Run read-only verifier to enforce upstream source metadata & pinned 202513 receipts
+    vproc = subprocess.run(
+        ["python3", str(REPO_ROOT / "scripts" / "fetch_data.py"), "--verify"],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    assert vproc.returncode == 0, f"fetch_data.py --verify failed: {vproc.stderr}"
+
 
 def test_zero_workflows_and_zero_personal_leaks() -> None:
     wf_dir = REPO_ROOT / ".github" / "workflows"
     assert not wf_dir.exists(), ".github/workflows must not exist (CI Local rule)"
 
-    # Scan all source/text files for personal paths, Gmail, private machine names, or dotfiles refs
+    # Scan ALL text, source, config, and CSV files (including this test file) using generic leak regexes
     leak_re = re.compile(
-        r"/" + r"Users/[A-Za-z0-9_.-]+|"
-        + r"/" + r"Volumes/[A-Za-z0-9_.-]+|"
-        + r"@gmail\.com|"
-        + r"\b(dulalm5|dulalm4|agentbox|agentbox2|agentbox3|macmini)\b|"
-        + r"(\$HOME|~)/dotfiles"
+        "/" + "Users" + r"/[A-Za-z0-9_.-]+|"
+        + "/" + "Volumes" + r"/[A-Za-z0-9_.-]+|"
+        + "/" + "home" + r"/[A-Za-z0-9_.-]+|"
+        + "@gmail" + r"\.com|"
+        + r"(\$HOME|~)/" + "dot" + "files"
     )
-    exts = {".py", ".c", ".h", ".md", ".toml", ".json", ".sh"}
+    exts = {".py", ".c", ".h", ".md", ".toml", ".json", ".sh", ".csv"}
     leaks: list[str] = []
     for p in REPO_ROOT.rglob("*"):
         if not p.is_file() or p.suffix not in exts:
             continue
         if any(part in {".git", ".venv", "build", "__pycache__", ".pytest_cache", ".ruff_cache"} for part in p.parts):
             continue
-        if p.name == "test_binary_hygiene.py":
-            continue
         text = p.read_text(encoding="utf-8", errors="ignore")
         for idx, line in enumerate(text.splitlines(), 1):
             if leak_re.search(line):
                 leaks.append(f"{p.relative_to(REPO_ROOT)}:{idx}: {line.strip()[:120]}")
-    assert not leaks, "Personal path, email, machine name, or dotfiles leaks found:\n" + "\n".join(leaks)
+    assert not leaks, "Personal path, email, or dotfiles leaks found:\n" + "\n".join(leaks)
 
     pyproject = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert "deluair@users.noreply.github.com" in pyproject

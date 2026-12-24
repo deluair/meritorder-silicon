@@ -92,9 +92,10 @@ def build_benchmark_png(bench: dict, manifest: dict) -> None:
     ax_a.set_xlim(0, pjm["workload"]["total_dispatchable_gw"] + 3.0)
     ax_a.set_ylim(0, 145)
     ax_a.set_title(
-        "A. PJM Dispatchable Merit-Order Supply Stack (2,344 Generators, 194.7 GW)",
+        f"A. PJM Dispatchable Merit-Order Supply Stack ({pjm['workload']['G_generators']:,} Generators, "
+        f"{pjm['workload']['total_dispatchable_gw']:.1f} GW)",
         color=TEXT,
-        fontsize=10.3,
+        fontsize=10.1,
         fontweight="bold",
         loc="left",
         pad=8,
@@ -140,9 +141,9 @@ def build_benchmark_png(bench: dict, manifest: dict) -> None:
     ann_b.set_parse_math(False)
 
     ax_b.set_title(
-        "B. Annual CO₂ Abatement Curves Across 217 Counterfactual Scenarios ($0–$150/tCO₂)",
+        "B. Annual CO₂ Abatement ($0–$150/tCO₂; 5 Highlighted Curves of 217 Scenarios)",
         color=TEXT,
-        fontsize=10.3,
+        fontsize=9.9,
         fontweight="bold",
         loc="left",
         pad=8,
@@ -172,8 +173,10 @@ def build_benchmark_png(bench: dict, manifest: dict) -> None:
     pjm_l = [pjm["economics"]["tau0_by_shock"][k]["mean_lerner_index"] for k in vre_keys]
     erc_l = [ercot["economics"]["tau0_by_shock"][k]["mean_lerner_index"] for k in vre_keys]
 
-    b1 = ax_c.bar(x - w / 2, pjm_p, width=w, color=CYAN, alpha=0.88, label="PJM Avg Price ($/MWh, 6.7% base VRE)")
-    b2 = ax_c.bar(x + w / 2, erc_p, width=w, color=EMERALD, alpha=0.88, label="ERCOT Avg Price ($/MWh, 37.4% base VRE)")
+    pjm_vre_pct = manifest["eia930_2025"]["hourly_summary"]["pjm"]["wind_solar_share_pct"]
+    erc_vre_pct = manifest["eia930_2025"]["hourly_summary"]["ercot"]["wind_solar_share_pct"]
+    b1 = ax_c.bar(x - w / 2, pjm_p, width=w, color=CYAN, alpha=0.88, label=f"PJM Avg Price ($/MWh, {pjm_vre_pct:.1f}% base VRE)")
+    b2 = ax_c.bar(x + w / 2, erc_p, width=w, color=EMERALD, alpha=0.88, label=f"ERCOT Avg Price ($/MWh, {erc_vre_pct:.1f}% base VRE)")
     for bars in (b1, b2):
         for bar in bars:
             h_val = bar.get_height()
@@ -190,20 +193,20 @@ def build_benchmark_png(bench: dict, manifest: dict) -> None:
             )
 
     ax_c2 = ax_c.twinx()
-    ax_c2.plot(x, pjm_l, color=AMBER, marker="o", lw=2.0, ms=5.5, label="PJM Mean Lerner Index (s=15%, ΔK=1 GW)")
-    ax_c2.plot(x, erc_l, color=ROSE, marker="s", lw=2.0, ms=5.5, ls="--", label="ERCOT Mean Lerner Index (s=15%, ΔK=1 GW)")
-    ax_c2.set_ylabel("Mean Strategic Lerner Index L", color=AMBER, fontsize=8.8, labelpad=6, parse_math=False)
+    ax_c2.plot(x, pjm_l, color=AMBER, marker="o", lw=2.0, ms=5.5, label="PJM Stack Withholding Proxy L (s=15%, ΔK=1 GW)")
+    ax_c2.plot(x, erc_l, color=ROSE, marker="s", lw=2.0, ms=5.5, ls="--", label="ERCOT Stack Withholding Proxy L (s=15%, ΔK=1 GW)")
+    ax_c2.set_ylabel("Mean Stack Withholding Proxy L", color=AMBER, fontsize=8.8, labelpad=6, parse_math=False)
     ax_c2.set_ylim(0, max(max(pjm_l), max(erc_l)) * 2.2)
     ax_c2.tick_params(axis="y", colors=AMBER, labelsize=8.3)
     for sp in ax_c2.spines.values():
         sp.set_color(GRID)
 
     erc_drop = 100.0 * (erc_p[0] - erc_p[-1]) / erc_p[0]
-    erc_pay_save = (ercot["economics"]["tau0_by_shock"]["0"]["total_consumer_pay_musd"] - ercot["economics"]["tau0_by_shock"]["5"]["total_consumer_pay_musd"]) / 1000.0
+    erc_pay_drop = (ercot["economics"]["tau0_by_shock"]["0"]["total_consumer_pay_musd"] - ercot["economics"]["tau0_by_shock"]["5"]["total_consumer_pay_musd"]) / 1000.0
     ax_c.set_title(
-        f"C. Merit-Order Effect (τ = $0): ERCOT +100% VRE Cuts Price -{erc_drop:.1f}% (Saves ${erc_pay_save:.2f}B/yr)",
+        f"C. Merit-Order Effect (τ=$0): ERCOT +100% VRE Cuts Price -{erc_drop:.1f}% (-${erc_pay_drop:.2f}B/yr Gross Pay)",
         color=TEXT,
-        fontsize=9.9,
+        fontsize=9.4,
         fontweight="bold",
         loc="left",
         pad=8,

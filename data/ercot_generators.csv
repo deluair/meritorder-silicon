@@ -8,10 +8,10 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 3439,4,Laredo,TX,GT,GAS,3,131.8,9.636009,5.5,0.51951
 3439,5,Laredo,TX,GT,GAS,3,131.8,9.636009,5.5,0.51951
 3441,7,Nueces Bay,TX,CA,GAS,3,351.0,7.764501,2.5,0.418606
-3441,8,Nueces Bay,TX,CT,GAS,3,189.6,7.764501,5.5,0.418606
-3441,9,Nueces Bay,TX,CT,GAS,3,189.6,7.764501,5.5,0.418606
+3441,8,Nueces Bay,TX,CT,GAS,3,189.6,7.764501,2.5,0.418606
+3441,9,Nueces Bay,TX,CT,GAS,3,189.6,7.764501,2.5,0.418606
 3443,5,Victoria Power Station,TX,CA,GAS,3,180.0,7.861862,2.5,0.423853
-3443,7,Victoria Power Station,TX,CT,GAS,3,196.9,7.861862,5.5,0.423853
+3443,7,Victoria Power Station,TX,CT,GAS,3,196.9,7.861862,2.5,0.423853
 3452,1,Lake Hubbard,TX,ST,GAS,3,396.5,11.453631,3.5,0.62649
 3452,2,Lake Hubbard,TX,ST,GAS,3,531.0,11.453631,3.5,0.62649
 3453,6,Mountain Creek Generating Station,TX,ST,GAS,3,135.7,11.968903,3.5,0.645284
@@ -26,15 +26,15 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 3464,83,Greens Bayou,TX,GT,GAS,3,72.0,14.814528,5.5,0.28
 3464,84,Greens Bayou,TX,GT,GAS,3,72.0,14.814528,5.5,0.28
 3469,3,T H Wharton,TX,CA,GAS,3,113.1,10.5913,2.5,0.299308
-3469,31,T H Wharton,TX,CT,GAS,3,54.0,10.5913,5.5,0.299308
-3469,32,T H Wharton,TX,CT,GAS,3,54.0,10.5913,5.5,0.299308
-3469,33,T H Wharton,TX,CT,GAS,3,54.0,10.5913,5.5,0.299308
-3469,34,T H Wharton,TX,CT,GAS,3,54.0,10.5913,5.5,0.299308
+3469,31,T H Wharton,TX,CT,GAS,3,54.0,10.5913,2.5,0.299308
+3469,32,T H Wharton,TX,CT,GAS,3,54.0,10.5913,2.5,0.299308
+3469,33,T H Wharton,TX,CT,GAS,3,54.0,10.5913,2.5,0.299308
+3469,34,T H Wharton,TX,CT,GAS,3,54.0,10.5913,2.5,0.299308
 3469,4,T H Wharton,TX,CA,GAS,3,113.1,10.5913,2.5,0.299308
-3469,41,T H Wharton,TX,CT,GAS,3,54.0,10.5913,5.5,0.299308
-3469,42,T H Wharton,TX,CT,GAS,3,54.0,10.5913,5.5,0.299308
-3469,43,T H Wharton,TX,CT,GAS,3,56.7,10.5913,5.5,0.299308
-3469,44,T H Wharton,TX,CT,GAS,3,56.7,10.5913,5.5,0.299308
+3469,41,T H Wharton,TX,CT,GAS,3,54.0,10.5913,2.5,0.299308
+3469,42,T H Wharton,TX,CT,GAS,3,54.0,10.5913,2.5,0.299308
+3469,43,T H Wharton,TX,CT,GAS,3,56.7,10.5913,2.5,0.299308
+3469,44,T H Wharton,TX,CT,GAS,3,56.7,10.5913,2.5,0.299308
 3469,51,T H Wharton,TX,GT,GAS,3,85.0,10.5913,5.5,0.299308
 3469,52,T H Wharton,TX,GT,GAS,3,85.0,10.5913,5.5,0.299308
 3469,53,T H Wharton,TX,GT,GAS,3,85.0,10.5913,5.5,0.299308
@@ -83,7 +83,7 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 3548,GT4,Decker Creek,TX,GT,GAS,3,51.5,13.333812,5.5,0.700815
 3559,10,Silas Ray,TX,GT,GAS,3,61.0,12.40345,5.5,0.668682
 3559,6,Silas Ray,TX,CA,GAS,3,25.0,12.40345,2.5,0.668682
-3559,9,Silas Ray,TX,CT,GAS,3,50.0,12.40345,5.5,0.668682
+3559,9,Silas Ray,TX,CT,GAS,3,50.0,12.40345,2.5,0.668682
 3561,7,Bryan (TX),TX,GT,GAS,3,22.0,16.243834,5.5,0.861248
 3576,1,Ray Olinger,TX,ST,GAS,3,75.0,11.833787,3.5,0.637676
 3576,2,Ray Olinger,TX,ST,GAS,3,113.4,11.833787,3.5,0.637676
@@ -113,8 +113,8 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 3609,CGT4,Leon Creek,TX,GT,GAS,3,57.4,10.232693,5.5,0.551666
 3611,1,O W Sommers,TX,ST,GAS,3,446.0,10.969064,3.5,0.591372
 3611,2,O W Sommers,TX,ST,GAS,3,446.0,10.969064,3.5,0.591372
-3612,01,V H Braunig,TX,CT,GAS,3,187.5,8.488873,5.5,0.457714
-3612,02,V H Braunig,TX,CT,GAS,3,187.5,8.488873,5.5,0.457714
+3612,01,V H Braunig,TX,CT,GAS,3,187.5,8.488873,2.5,0.457714
+3612,02,V H Braunig,TX,CT,GAS,3,187.5,8.488873,2.5,0.457714
 3612,03,V H Braunig,TX,CA,GAS,3,200.0,8.488873,2.5,0.457714
 3612,1,V H Braunig,TX,ST,GAS,3,225.0,8.488873,3.5,0.457714
 3612,2,V H Braunig,TX,ST,GAS,3,252.0,8.488873,3.5,0.457714
@@ -154,9 +154,9 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 3631,10,Sam Rayburn Plant,TX,CA,GAS,3,42.0,8.257473,2.5,0.457399
 3631,4,Sam Rayburn Plant,TX,IC,GAS,3,1.6,8.257473,5.5,0.457399
 3631,5,Sam Rayburn Plant,TX,IC,GAS,3,1.6,8.257473,5.5,0.457399
-3631,7,Sam Rayburn Plant,TX,CT,GAS,3,49.2,8.257473,5.5,0.457399
-3631,8,Sam Rayburn Plant,TX,CT,GAS,3,49.2,8.257473,5.5,0.457399
-3631,9,Sam Rayburn Plant,TX,CT,GAS,3,49.2,8.257473,5.5,0.457399
+3631,7,Sam Rayburn Plant,TX,CT,GAS,3,49.2,8.257473,2.5,0.457399
+3631,8,Sam Rayburn Plant,TX,CT,GAS,3,49.2,8.257473,2.5,0.457399
+3631,9,Sam Rayburn Plant,TX,CT,GAS,3,49.2,8.257473,2.5,0.457399
 4195,EP,Power Lane Steam Plant,TX,IC,GAS,3,8.4,7.536268,5.5,0.417422
 4195,EP2,Power Lane Steam Plant,TX,IC,GAS,3,8.4,7.536268,5.5,0.417422
 4195,EP3,Power Lane Steam Plant,TX,IC,GAS,3,8.4,7.536268,5.5,0.417422
@@ -165,13 +165,13 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 4195,ST3,Power Lane Steam Plant,TX,ST,GAS,3,43.2,7.536268,3.5,0.417422
 4266,4,Spencer,TX,ST,GAS,3,61.1,13.64699,3.5,0.735773
 4266,5,Spencer,TX,ST,GAS,3,65.4,13.64699,3.5,0.735773
-4937,CT-1,T C Ferguson Power Plant,TX,CT,GAS,3,185.3,6.660477,5.5,0.359083
-4937,CT-2,T C Ferguson Power Plant,TX,CT,GAS,3,185.3,6.660477,5.5,0.359083
+4937,CT-1,T C Ferguson Power Plant,TX,CT,GAS,3,185.3,6.660477,2.5,0.359083
+4937,CT-2,T C Ferguson Power Plant,TX,CT,GAS,3,185.3,6.660477,2.5,0.359083
 4937,STG,T C Ferguson Power Plant,TX,CA,GAS,3,204.0,6.660477,2.5,0.359083
 4939,1,Barney M. Davis,TX,ST,GAS,3,352.0,8.624729,3.5,0.464985
 4939,2,Barney M. Davis,TX,CA,GAS,3,351.0,8.624729,2.5,0.464985
-4939,3,Barney M. Davis,TX,CT,GAS,3,189.6,8.624729,5.5,0.464985
-4939,4,Barney M. Davis,TX,CT,GAS,3,189.6,8.624729,5.5,0.464985
+4939,3,Barney M. Davis,TX,CT,GAS,3,189.6,8.624729,2.5,0.464985
+4939,4,Barney M. Davis,TX,CT,GAS,3,189.6,8.624729,2.5,0.464985
 6128,1,Amistad Dam & Power,TX,HY,HYDRO,1,33.0,0.0,1.5,0.0
 6128,2,Amistad Dam & Power,TX,HY,HYDRO,1,33.0,0.0,1.5,0.0
 6145,1,Comanche Peak,TX,ST,NUCLEAR,0,1215.0,0.0,9.0,0.0
@@ -204,10 +204,10 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 7097,2,J K Spruce,TX,ST,COAL,2,922.5,11.793587,4.5,1.097713
 7325,1,San Jacinto Steam Electric Station,TX,GT,GAS,3,88.2,13.757167,5.5,0.741761
 7325,2,San Jacinto Steam Electric Station,TX,GT,GAS,3,88.2,13.757167,5.5,0.741761
-7762,CTG1,Calpine Hidalgo Energy Center,TX,CT,GAS,3,176.6,13.333812,5.5,0.380162
-7762,CTG2,Calpine Hidalgo Energy Center,TX,CT,GAS,3,176.6,13.333812,5.5,0.380162
+7762,CTG1,Calpine Hidalgo Energy Center,TX,CT,GAS,3,176.6,13.333812,2.5,0.380162
+7762,CTG2,Calpine Hidalgo Energy Center,TX,CT,GAS,3,176.6,13.333812,2.5,0.380162
 7762,STG1,Calpine Hidalgo Energy Center,TX,CA,GAS,3,198.1,13.333812,2.5,0.380162
-7900,5A,Sand Hill Energy Center,TX,CT,GAS,3,198.0,8.338855,5.5,0.449557
+7900,5A,Sand Hill Energy Center,TX,CT,GAS,3,198.0,8.338855,2.5,0.449557
 7900,5C,Sand Hill Energy Center,TX,CA,GAS,3,190.0,8.338855,2.5,0.449557
 7900,SH1,Sand Hill Energy Center,TX,GT,GAS,3,51.4,8.338855,5.5,0.449557
 7900,SH2,Sand Hill Energy Center,TX,GT,GAS,3,51.4,8.338855,5.5,0.449557
@@ -244,18 +244,18 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 10436,GT45,ExxonMobil Baytown Refinery,TX,GT,GAS,3,45.7,5.8,5.5,0.280799
 10436,ST34,ExxonMobil Baytown Refinery,TX,ST,GAS,3,7.5,5.8,3.5,0.280799
 10554,3ST1,Formosa Utility Venture Ltd,TX,CA,GAS,3,40.0,5.8,2.5,0.299275
-10554,3TBG1,Formosa Utility Venture Ltd,TX,CT,GAS,3,102.0,5.8,5.5,0.299275
-10554,3TBG2,Formosa Utility Venture Ltd,TX,CT,GAS,3,102.0,5.8,5.5,0.299275
-10554,BO3,Formosa Utility Venture Ltd,TX,CT,GAS,3,36.2,5.8,5.5,0.299275
+10554,3TBG1,Formosa Utility Venture Ltd,TX,CT,GAS,3,102.0,5.8,2.5,0.299275
+10554,3TBG2,Formosa Utility Venture Ltd,TX,CT,GAS,3,102.0,5.8,2.5,0.299275
+10554,BO3,Formosa Utility Venture Ltd,TX,CT,GAS,3,36.2,5.8,2.5,0.299275
 10554,ST1,Formosa Utility Venture Ltd,TX,CA,GAS,3,33.5,5.8,2.5,0.299275
 10554,ST2,Formosa Utility Venture Ltd,TX,CA,GAS,3,66.3,5.8,2.5,0.299275
 10554,ST3,Formosa Utility Venture Ltd,TX,CA,GAS,3,55.0,5.8,2.5,0.299275
-10554,TBG1,Formosa Utility Venture Ltd,TX,CT,GAS,3,82.5,5.8,5.5,0.299275
-10554,TBG2,Formosa Utility Venture Ltd,TX,CT,GAS,3,82.5,5.8,5.5,0.299275
-10554,TBG3,Formosa Utility Venture Ltd,TX,CT,GAS,3,82.5,5.8,5.5,0.299275
-10554,TBG4,Formosa Utility Venture Ltd,TX,CT,GAS,3,82.5,5.8,5.5,0.299275
-10554,TBG5,Formosa Utility Venture Ltd,TX,CT,GAS,3,82.5,5.8,5.5,0.299275
-10554,TBG6,Formosa Utility Venture Ltd,TX,CT,GAS,3,85.9,5.8,5.5,0.299275
+10554,TBG1,Formosa Utility Venture Ltd,TX,CT,GAS,3,82.5,5.8,2.5,0.299275
+10554,TBG2,Formosa Utility Venture Ltd,TX,CT,GAS,3,82.5,5.8,2.5,0.299275
+10554,TBG3,Formosa Utility Venture Ltd,TX,CT,GAS,3,82.5,5.8,2.5,0.299275
+10554,TBG4,Formosa Utility Venture Ltd,TX,CT,GAS,3,82.5,5.8,2.5,0.299275
+10554,TBG5,Formosa Utility Venture Ltd,TX,CT,GAS,3,82.5,5.8,2.5,0.299275
+10554,TBG6,Formosa Utility Venture Ltd,TX,CT,GAS,3,85.9,5.8,2.5,0.299275
 10692,GEN1,ExxonMobil Baytown Turbine,TX,GT,GAS,3,39.7,5.8,5.5,0.284582
 10692,GEN2,ExxonMobil Baytown Turbine,TX,GT,GAS,3,39.7,5.8,5.5,0.284582
 10692,GEN3,ExxonMobil Baytown Turbine,TX,GT,GAS,3,39.7,5.8,5.5,0.284582
@@ -263,23 +263,23 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 10692,GEN5,ExxonMobil Baytown Turbine,TX,GT,GAS,3,163.8,5.8,5.5,0.284582
 10790,GEN1,Victoria Texas Plant,TX,GT,GAS,3,102.4,5.8,5.5,0.283647
 50026,FR6,Corpus Refinery,TX,GT,GAS,3,47.0,5.8,5.5,0.28
-50043,GT1,Houston Chemical Complex Battleground,TX,CT,GAS,3,104.2,5.8,5.5,0.300806
-50043,GT2,Houston Chemical Complex Battleground,TX,CT,GAS,3,104.2,5.8,5.5,0.300806
-50043,GT3,Houston Chemical Complex Battleground,TX,CT,GAS,3,84.9,5.8,5.5,0.300806
+50043,GT1,Houston Chemical Complex Battleground,TX,CT,GAS,3,104.2,5.8,2.5,0.300806
+50043,GT2,Houston Chemical Complex Battleground,TX,CT,GAS,3,104.2,5.8,2.5,0.300806
+50043,GT3,Houston Chemical Complex Battleground,TX,CT,GAS,3,84.9,5.8,2.5,0.300806
 50043,ST,Houston Chemical Complex Battleground,TX,CA,GAS,3,87.4,5.8,2.5,0.300806
 50054,GEN2,Rice University,TX,GT,GAS,3,3.8,5.8,5.5,0.289274
-50109,GEN1,Paris Energy Center,TX,CT,GAS,3,87.8,8.888438,5.5,0.4792
-50109,GEN2,Paris Energy Center,TX,CT,GAS,3,87.8,8.888438,5.5,0.4792
+50109,GEN1,Paris Energy Center,TX,CT,GAS,3,87.8,8.888438,2.5,0.4792
+50109,GEN2,Paris Energy Center,TX,CT,GAS,3,87.8,8.888438,2.5,0.4792
 50109,GEN3,Paris Energy Center,TX,CA,GAS,3,90.0,8.888438,2.5,0.4792
-50118,GEN10,Hal C Weaver Power Plant,TX,CT,GAS,3,34.4,5.8,5.5,0.28
-50118,GEN8,Hal C Weaver Power Plant,TX,CT,GAS,3,48.5,5.8,5.5,0.28
+50118,GEN10,Hal C Weaver Power Plant,TX,CT,GAS,3,34.4,5.8,2.5,0.28
+50118,GEN8,Hal C Weaver Power Plant,TX,CT,GAS,3,48.5,5.8,2.5,0.28
 50118,GEN9,Hal C Weaver Power Plant,TX,CA,GAS,3,27.2,5.8,2.5,0.28
 50121,PRU,Valero Refinery Corpus Christi West,TX,ST,OIL,4,12.0,14.423242,6.0,1.4
 50121,TG1,Valero Refinery Corpus Christi West,TX,ST,OIL,4,28.6,14.423242,6.0,1.4
 50121,TG2,Valero Refinery Corpus Christi West,TX,ST,OIL,4,28.6,14.423242,6.0,1.4
-50127,GTA,Signal Hill Generating LLC,TX,CT,GAS,3,20.0,15.395116,5.5,0.816249
-50127,GTB,Signal Hill Generating LLC,TX,CT,GAS,3,20.0,15.395116,5.5,0.816249
-50127,GTC,Signal Hill Generating LLC,TX,CT,GAS,3,20.0,15.395116,5.5,0.816249
+50127,GTA,Signal Hill Generating LLC,TX,CT,GAS,3,20.0,15.395116,2.5,0.816249
+50127,GTB,Signal Hill Generating LLC,TX,CT,GAS,3,20.0,15.395116,2.5,0.816249
+50127,GTC,Signal Hill Generating LLC,TX,CT,GAS,3,20.0,15.395116,2.5,0.816249
 50150,GE10,Union Carbide Seadrift Cogen,TX,ST,GAS,3,15.0,6.871177,3.5,0.36431
 50150,GE11,Union Carbide Seadrift Cogen,TX,GT,GAS,3,35.0,6.871177,5.5,0.36431
 50150,GEN5,Union Carbide Seadrift Cogen,TX,ST,GAS,3,15.0,6.871177,3.5,0.36431
@@ -296,27 +296,27 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 50404,TG2,BP Chemicals Green Lake Plant,TX,ST,OTHER,5,15.0,11.251615,5.0,0.0
 50404,TG3,BP Chemicals Green Lake Plant,TX,ST,OTHER,5,23.8,11.251615,5.0,0.0
 50475,GEN1,Corpus Christi,TX,GT,GAS,3,41.0,7.963574,5.5,0.422229
-50815,GEN1,"Odyssey Energy Altura Cogen, LLC",TX,CT,GAS,3,84.9,5.8,5.5,0.297102
-50815,GEN2,"Odyssey Energy Altura Cogen, LLC",TX,CT,GAS,3,84.9,5.8,5.5,0.297102
-50815,GEN3,"Odyssey Energy Altura Cogen, LLC",TX,CT,GAS,3,84.9,5.8,5.5,0.297102
-50815,GEN4,"Odyssey Energy Altura Cogen, LLC",TX,CT,GAS,3,84.9,5.8,5.5,0.297102
-50815,GEN5,"Odyssey Energy Altura Cogen, LLC",TX,CT,GAS,3,84.9,5.8,5.5,0.297102
+50815,GEN1,"Odyssey Energy Altura Cogen, LLC",TX,CT,GAS,3,84.9,5.8,2.5,0.297102
+50815,GEN2,"Odyssey Energy Altura Cogen, LLC",TX,CT,GAS,3,84.9,5.8,2.5,0.297102
+50815,GEN3,"Odyssey Energy Altura Cogen, LLC",TX,CT,GAS,3,84.9,5.8,2.5,0.297102
+50815,GEN4,"Odyssey Energy Altura Cogen, LLC",TX,CT,GAS,3,84.9,5.8,2.5,0.297102
+50815,GEN5,"Odyssey Energy Altura Cogen, LLC",TX,CT,GAS,3,84.9,5.8,2.5,0.297102
 50815,GEN6,"Odyssey Energy Altura Cogen, LLC",TX,CA,GAS,3,129.2,5.8,2.5,0.297102
-50815,GEN7,"Odyssey Energy Altura Cogen, LLC",TX,CT,GAS,3,89.9,5.8,5.5,0.297102
+50815,GEN7,"Odyssey Energy Altura Cogen, LLC",TX,CT,GAS,3,89.9,5.8,2.5,0.297102
 52065,GEN1,Houston Plant,TX,ST,OTHER,5,6.0,11.251615,5.0,0.0
 52065,GEN2,Houston Plant,TX,ST,OTHER,5,1.5,11.251615,5.0,0.0
 52088,GEN1,Texas City Cogeneration,TX,CA,GAS,3,141.0,5.808145,2.5,0.313133
-52088,GEN2,Texas City Cogeneration,TX,CT,GAS,3,103.0,5.808145,5.5,0.313133
-52088,GEN3,Texas City Cogeneration,TX,CT,GAS,3,103.0,5.808145,5.5,0.313133
-52088,GEN4,Texas City Cogeneration,TX,CT,GAS,3,103.0,5.808145,5.5,0.313133
-52120,G-61,Freeport Energy,TX,CT,GAS,3,94.5,5.857959,5.5,0.310589
-52120,G-63,Freeport Energy,TX,CT,GAS,3,94.5,5.857959,5.5,0.310589
+52088,GEN2,Texas City Cogeneration,TX,CT,GAS,3,103.0,5.808145,2.5,0.313133
+52088,GEN3,Texas City Cogeneration,TX,CT,GAS,3,103.0,5.808145,2.5,0.313133
+52088,GEN4,Texas City Cogeneration,TX,CT,GAS,3,103.0,5.808145,2.5,0.313133
+52120,G-61,Freeport Energy,TX,CT,GAS,3,94.5,5.857959,2.5,0.310589
+52120,G-63,Freeport Energy,TX,CT,GAS,3,94.5,5.857959,2.5,0.310589
 52120,G-65,Freeport Energy,TX,CA,GAS,3,111.3,5.857959,2.5,0.310589
-52120,G-67,Freeport Energy,TX,CT,GAS,3,119.0,5.857959,5.5,0.310589
-52132,GEN1,Power Station 4,TX,CT,GAS,3,78.2,5.8,5.5,0.30391
-52132,GEN2,Power Station 4,TX,CT,GAS,3,78.2,5.8,5.5,0.30391
-52176,GEN1,C. R. Wing Cogeneration Plant,TX,CT,GAS,3,77.5,7.623958,5.5,0.411025
-52176,GEN2,C. R. Wing Cogeneration Plant,TX,CT,GAS,3,77.5,7.623958,5.5,0.411025
+52120,G-67,Freeport Energy,TX,CT,GAS,3,119.0,5.857959,2.5,0.310589
+52132,GEN1,Power Station 4,TX,CT,GAS,3,78.2,5.8,2.5,0.30391
+52132,GEN2,Power Station 4,TX,CT,GAS,3,78.2,5.8,2.5,0.30391
+52176,GEN1,C. R. Wing Cogeneration Plant,TX,CT,GAS,3,77.5,7.623958,2.5,0.411025
+52176,GEN2,C. R. Wing Cogeneration Plant,TX,CT,GAS,3,77.5,7.623958,2.5,0.411025
 52176,GEN3,C. R. Wing Cogeneration Plant,TX,CA,GAS,3,75.0,7.623958,2.5,0.411025
 54330,1,Westhollow Technology Center,TX,GT,GAS,3,3.7,9.550336,5.5,0.506359
 54338,GENA,Rio Grande Valley Sugar Growers,TX,ST,OTHER,5,2.5,7.0,5.0,0.058411
@@ -326,19 +326,19 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 54338,GENE,Rio Grande Valley Sugar Growers,TX,IC,OTHER,5,1.4,7.0,5.0,0.058411
 54520,TG1,Village Creek Water Reclamation Facility,TX,GT,GAS,3,5.3,9.957176,5.5,0.527929
 54520,TG2,Village Creek Water Reclamation Facility,TX,GT,GAS,3,5.3,9.957176,5.5,0.527929
-54676,G81,Oyster Creek Unit VIII,TX,CT,GAS,3,99.0,6.073949,5.5,0.322041
-54676,G82,Oyster Creek Unit VIII,TX,CT,GAS,3,99.0,6.073949,5.5,0.322041
-54676,G83,Oyster Creek Unit VIII,TX,CT,GAS,3,99.0,6.073949,5.5,0.322041
+54676,G81,Oyster Creek Unit VIII,TX,CT,GAS,3,99.0,6.073949,2.5,0.322041
+54676,G82,Oyster Creek Unit VIII,TX,CT,GAS,3,99.0,6.073949,2.5,0.322041
+54676,G83,Oyster Creek Unit VIII,TX,CT,GAS,3,99.0,6.073949,2.5,0.322041
 54676,G84,Oyster Creek Unit VIII,TX,CA,GAS,3,200.9,6.073949,2.5,0.322041
-54817,GT-1,Johnson County Generation Facility,TX,CT,GAS,3,178.2,8.0666,5.5,0.434901
+54817,GT-1,Johnson County Generation Facility,TX,CT,GAS,3,178.2,8.0666,2.5,0.434901
 54817,ST-1,Johnson County Generation Facility,TX,CA,GAS,3,104.4,8.0666,2.5,0.434901
 55015,GEN1,Sweeny Cogeneration Facility,TX,GT,GAS,3,143.0,6.451915,5.5,0.34784
 55015,GEN2,Sweeny Cogeneration Facility,TX,GT,GAS,3,143.0,6.451915,5.5,0.34784
 55015,GEN3,Sweeny Cogeneration Facility,TX,GT,GAS,3,143.0,6.451915,5.5,0.34784
 55015,GEN4,Sweeny Cogeneration Facility,TX,GT,GAS,3,143.0,6.451915,5.5,0.34784
-55047,CTG1,Pasadena Power Plant,TX,CT,GAS,3,175.0,6.748562,5.5,0.363834
-55047,CTG2,Pasadena Power Plant,TX,CT,GAS,3,185.0,6.748562,5.5,0.363834
-55047,CTG3,Pasadena Power Plant,TX,CT,GAS,3,185.0,6.748562,5.5,0.363834
+55047,CTG1,Pasadena Power Plant,TX,CT,GAS,3,175.0,6.748562,2.5,0.363834
+55047,CTG2,Pasadena Power Plant,TX,CT,GAS,3,185.0,6.748562,2.5,0.363834
+55047,CTG3,Pasadena Power Plant,TX,CT,GAS,3,185.0,6.748562,2.5,0.363834
 55047,STG1,Pasadena Power Plant,TX,CA,GAS,3,85.0,6.748562,2.5,0.363834
 55047,STG2,Pasadena Power Plant,TX,CA,GAS,3,185.0,6.748562,2.5,0.363834
 55052,620,Jameson Gas Processing Plant,TX,IC,GAS,3,0.4,7.870973,5.5,0.417319
@@ -358,12 +358,12 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 55053,666,Bridgeport Gas Processing Plant,TX,IC,GAS,3,0.8,10.197169,5.5,0.540654
 55053,667,Bridgeport Gas Processing Plant,TX,IC,GAS,3,0.8,10.197169,5.5,0.540654
 55053,671,Bridgeport Gas Processing Plant,TX,IC,GAS,3,0.8,10.197169,5.5,0.540654
-55062,GTG1,Tenaska Frontier Generating Station,TX,CT,GAS,3,183.2,7.380605,5.5,0.397908
-55062,GTG2,Tenaska Frontier Generating Station,TX,CT,GAS,3,183.2,7.380605,5.5,0.397908
-55062,GTG3,Tenaska Frontier Generating Station,TX,CT,GAS,3,183.2,7.380605,5.5,0.397908
+55062,GTG1,Tenaska Frontier Generating Station,TX,CT,GAS,3,183.2,7.380605,2.5,0.397908
+55062,GTG2,Tenaska Frontier Generating Station,TX,CT,GAS,3,183.2,7.380605,2.5,0.397908
+55062,GTG3,Tenaska Frontier Generating Station,TX,CT,GAS,3,183.2,7.380605,2.5,0.397908
 55062,STG1,Tenaska Frontier Generating Station,TX,CA,GAS,3,390.1,7.380605,2.5,0.397908
-55086,GT1A,Gregory Power Facility,TX,CT,GAS,3,166.0,9.48536,5.5,0.511384
-55086,GT1B,Gregory Power Facility,TX,CT,GAS,3,166.0,9.48536,5.5,0.511384
+55086,GT1A,Gregory Power Facility,TX,CT,GAS,3,166.0,9.48536,2.5,0.511384
+55086,GT1B,Gregory Power Facility,TX,CT,GAS,3,166.0,9.48536,2.5,0.511384
 55086,STG,Gregory Power Facility,TX,CA,GAS,3,100.0,9.48536,2.5,0.511384
 55091,STK1,Midlothian Energy,TX,CS,GAS,3,289.0,7.782012,2.5,0.419549
 55091,STK2,Midlothian Energy,TX,CS,GAS,3,289.0,7.782012,2.5,0.419549
@@ -371,73 +371,73 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 55091,STK4,Midlothian Energy,TX,CS,GAS,3,289.0,7.782012,2.5,0.419549
 55091,STK5,Midlothian Energy,TX,CS,GAS,3,289.0,7.782012,2.5,0.419549
 55091,STK6,Midlothian Energy,TX,CS,GAS,3,289.0,7.782012,2.5,0.419549
-55097,CTG1,Lamar Power Plant,TX,CT,GAS,3,176.0,7.127888,5.5,0.384286
-55097,CTG2,Lamar Power Plant,TX,CT,GAS,3,176.0,7.127888,5.5,0.384286
-55097,CTG3,Lamar Power Plant,TX,CT,GAS,3,176.0,7.127888,5.5,0.384286
-55097,CTG4,Lamar Power Plant,TX,CT,GAS,3,176.0,7.127888,5.5,0.384286
+55097,CTG1,Lamar Power Plant,TX,CT,GAS,3,176.0,7.127888,2.5,0.384286
+55097,CTG2,Lamar Power Plant,TX,CT,GAS,3,176.0,7.127888,2.5,0.384286
+55097,CTG3,Lamar Power Plant,TX,CT,GAS,3,176.0,7.127888,2.5,0.384286
+55097,CTG4,Lamar Power Plant,TX,CT,GAS,3,176.0,7.127888,2.5,0.384286
 55097,STG1,Lamar Power Plant,TX,CA,GAS,3,204.3,7.127888,2.5,0.384286
 55097,STG2,Lamar Power Plant,TX,CA,GAS,3,204.3,7.127888,2.5,0.384286
-55123,CTG1,Magic Valley Generating Station,TX,CT,GAS,3,267.0,7.301445,5.5,0.393644
-55123,CTG2,Magic Valley Generating Station,TX,CT,GAS,3,267.0,7.301445,5.5,0.393644
+55123,CTG1,Magic Valley Generating Station,TX,CT,GAS,3,267.0,7.301445,2.5,0.393644
+55123,CTG2,Magic Valley Generating Station,TX,CT,GAS,3,267.0,7.301445,2.5,0.393644
 55123,STG,Magic Valley Generating Station,TX,CA,GAS,3,267.0,7.301445,2.5,0.393644
-55132,GTG1,Tenaska Gateway Generating Station,TX,CT,GAS,3,183.2,7.573511,5.5,0.40831
-55132,GTG2,Tenaska Gateway Generating Station,TX,CT,GAS,3,183.2,7.573511,5.5,0.40831
-55132,GTG3,Tenaska Gateway Generating Station,TX,CT,GAS,3,183.2,7.573511,5.5,0.40831
+55132,GTG1,Tenaska Gateway Generating Station,TX,CT,GAS,3,183.2,7.573511,2.5,0.40831
+55132,GTG2,Tenaska Gateway Generating Station,TX,CT,GAS,3,183.2,7.573511,2.5,0.40831
+55132,GTG3,Tenaska Gateway Generating Station,TX,CT,GAS,3,183.2,7.573511,2.5,0.40831
 55132,STG1,Tenaska Gateway Generating Station,TX,CA,GAS,3,390.0,7.573511,2.5,0.40831
-55137,CTG1,"Rio Nogales Power Project, LP",TX,CT,GAS,3,189.0,7.098186,5.5,0.382682
-55137,CTG2,"Rio Nogales Power Project, LP",TX,CT,GAS,3,189.0,7.098186,5.5,0.382682
-55137,CTG3,"Rio Nogales Power Project, LP",TX,CT,GAS,3,189.0,7.098186,5.5,0.382682
+55137,CTG1,"Rio Nogales Power Project, LP",TX,CT,GAS,3,189.0,7.098186,2.5,0.382682
+55137,CTG2,"Rio Nogales Power Project, LP",TX,CT,GAS,3,189.0,7.098186,2.5,0.382682
+55137,CTG3,"Rio Nogales Power Project, LP",TX,CT,GAS,3,189.0,7.098186,2.5,0.382682
 55137,STG1,"Rio Nogales Power Project, LP",TX,CA,GAS,3,373.2,7.098186,2.5,0.382682
-55139,CTG1,Wolf Hollow Generating Station,TX,CT,GAS,3,243.9,7.562119,5.5,0.407695
-55139,CTG2,Wolf Hollow Generating Station,TX,CT,GAS,3,243.9,7.562119,5.5,0.407695
+55139,CTG1,Wolf Hollow Generating Station,TX,CT,GAS,3,243.9,7.562119,2.5,0.407695
+55139,CTG2,Wolf Hollow Generating Station,TX,CT,GAS,3,243.9,7.562119,2.5,0.407695
 55139,ST,Wolf Hollow Generating Station,TX,CA,GAS,3,300.6,7.562119,2.5,0.407695
 55144,U1,Hays Energy Facility,TX,CS,GAS,3,241.7,7.542642,2.5,0.406644
 55144,U2,Hays Energy Facility,TX,CS,GAS,3,241.7,7.542642,2.5,0.406644
 55144,U3,Hays Energy Facility,TX,CS,GAS,3,252.8,7.542642,2.5,0.406644
 55144,U4,Hays Energy Facility,TX,CS,GAS,3,252.8,7.542642,2.5,0.406644
-55153,CTG1,Guadalupe Generating Station,TX,CT,GAS,3,171.1,7.531449,5.5,0.40604
-55153,CTG2,Guadalupe Generating Station,TX,CT,GAS,3,171.1,7.531449,5.5,0.40604
-55153,CTG3,Guadalupe Generating Station,TX,CT,GAS,3,171.1,7.531449,5.5,0.40604
-55153,CTG4,Guadalupe Generating Station,TX,CT,GAS,3,171.1,7.531449,5.5,0.40604
+55153,CTG1,Guadalupe Generating Station,TX,CT,GAS,3,171.1,7.531449,2.5,0.40604
+55153,CTG2,Guadalupe Generating Station,TX,CT,GAS,3,171.1,7.531449,2.5,0.40604
+55153,CTG3,Guadalupe Generating Station,TX,CT,GAS,3,171.1,7.531449,2.5,0.40604
+55153,CTG4,Guadalupe Generating Station,TX,CT,GAS,3,171.1,7.531449,2.5,0.40604
 55153,STG1,Guadalupe Generating Station,TX,CA,GAS,3,201.9,7.531449,2.5,0.40604
 55153,STG2,Guadalupe Generating Station,TX,CA,GAS,3,201.9,7.531449,2.5,0.40604
-55154,CTA,Lost Pines 1,TX,CT,GAS,3,202.5,7.088801,5.5,0.382178
-55154,CTB,Lost Pines 1,TX,CT,GAS,3,202.5,7.088801,5.5,0.382178
+55154,CTA,Lost Pines 1,TX,CT,GAS,3,202.5,7.088801,2.5,0.382178
+55154,CTB,Lost Pines 1,TX,CT,GAS,3,202.5,7.088801,2.5,0.382178
 55154,ST,Lost Pines 1,TX,CA,GAS,3,204.0,7.088801,2.5,0.382178
-55168,0001,Bastrop Clean Energy Center,TX,CT,GAS,3,188.2,7.200018,5.5,0.388172
-55168,0002,Bastrop Clean Energy Center,TX,CT,GAS,3,188.2,7.200018,5.5,0.388172
+55168,0001,Bastrop Clean Energy Center,TX,CT,GAS,3,188.2,7.200018,2.5,0.388172
+55168,0002,Bastrop Clean Energy Center,TX,CT,GAS,3,188.2,7.200018,2.5,0.388172
 55168,0003,Bastrop Clean Energy Center,TX,CA,GAS,3,242.3,7.200018,2.5,0.388172
-55172,GT-1,Bosque County Power Plant,TX,CT,GAS,3,154.0,6.986024,5.5,0.376636
-55172,GT-2,Bosque County Power Plant,TX,CT,GAS,3,154.0,6.986024,5.5,0.376636
-55172,GT-3,Bosque County Power Plant,TX,CT,GAS,3,154.0,6.986024,5.5,0.376636
+55172,GT-1,Bosque County Power Plant,TX,CT,GAS,3,154.0,6.986024,2.5,0.376636
+55172,GT-2,Bosque County Power Plant,TX,CT,GAS,3,154.0,6.986024,2.5,0.376636
+55172,GT-3,Bosque County Power Plant,TX,CT,GAS,3,154.0,6.986024,2.5,0.376636
 55172,ST-4,Bosque County Power Plant,TX,CA,GAS,3,95.0,6.986024,2.5,0.376636
 55172,ST-5,Bosque County Power Plant,TX,CA,GAS,3,250.0,6.986024,2.5,0.376636
-55187,GT1,Channelview Cogeneration Facility,TX,CT,GAS,3,192.1,5.8,5.5,0.309635
-55187,GT2,Channelview Cogeneration Facility,TX,CT,GAS,3,192.1,5.8,5.5,0.309635
-55187,GT3,Channelview Cogeneration Facility,TX,CT,GAS,3,192.1,5.8,5.5,0.309635
-55187,GT4,Channelview Cogeneration Facility,TX,CT,GAS,3,192.1,5.8,5.5,0.309635
+55187,GT1,Channelview Cogeneration Facility,TX,CT,GAS,3,192.1,5.8,2.5,0.309635
+55187,GT2,Channelview Cogeneration Facility,TX,CT,GAS,3,192.1,5.8,2.5,0.309635
+55187,GT3,Channelview Cogeneration Facility,TX,CT,GAS,3,192.1,5.8,2.5,0.309635
+55187,GT4,Channelview Cogeneration Facility,TX,CT,GAS,3,192.1,5.8,2.5,0.309635
 55187,ST1,Channelview Cogeneration Facility,TX,CA,GAS,3,149.9,5.8,2.5,0.309635
-55206,CT1,Corpus Christi Energy Center,TX,CT,GAS,3,198.9,5.8,5.5,0.302981
-55206,CT2,Corpus Christi Energy Center,TX,CT,GAS,3,198.9,5.8,5.5,0.302981
+55206,CT1,Corpus Christi Energy Center,TX,CT,GAS,3,198.9,5.8,2.5,0.302981
+55206,CT2,Corpus Christi Energy Center,TX,CT,GAS,3,198.9,5.8,2.5,0.302981
 55206,ST1,Corpus Christi Energy Center,TX,CA,GAS,3,195.5,5.8,2.5,0.302981
-55215,CTG1,Odessa Ector Generating Station,TX,CT,GAS,3,176.0,6.870681,5.5,0.370416
-55215,CTG2,Odessa Ector Generating Station,TX,CT,GAS,3,176.0,6.870681,5.5,0.370416
-55215,CTG3,Odessa Ector Generating Station,TX,CT,GAS,3,176.0,6.870681,5.5,0.370416
-55215,CTG4,Odessa Ector Generating Station,TX,CT,GAS,3,176.0,6.870681,5.5,0.370416
+55215,CTG1,Odessa Ector Generating Station,TX,CT,GAS,3,176.0,6.870681,2.5,0.370416
+55215,CTG2,Odessa Ector Generating Station,TX,CT,GAS,3,176.0,6.870681,2.5,0.370416
+55215,CTG3,Odessa Ector Generating Station,TX,CT,GAS,3,176.0,6.870681,2.5,0.370416
+55215,CTG4,Odessa Ector Generating Station,TX,CT,GAS,3,176.0,6.870681,2.5,0.370416
 55215,STG1,Odessa Ector Generating Station,TX,CA,GAS,3,224.4,6.870681,2.5,0.370416
 55215,STG2,Odessa Ector Generating Station,TX,CA,GAS,3,224.4,6.870681,2.5,0.370416
-55223,GT1,"Ennis Power Company, LLC",TX,CT,GAS,3,285.0,7.624828,5.5,0.411073
+55223,GT1,"Ennis Power Company, LLC",TX,CT,GAS,3,285.0,7.624828,2.5,0.411073
 55223,ST1,"Ennis Power Company, LLC",TX,CA,GAS,3,133.0,7.624828,2.5,0.411073
-55226,GT1,Freestone Power Generation,TX,CT,GAS,3,166.7,6.996022,5.5,0.377173
-55226,GT2,Freestone Power Generation,TX,CT,GAS,3,166.7,6.996022,5.5,0.377173
-55226,GT3,Freestone Power Generation,TX,CT,GAS,3,166.7,6.996022,5.5,0.377173
-55226,GT4,Freestone Power Generation,TX,CT,GAS,3,166.7,6.996022,5.5,0.377173
+55226,GT1,Freestone Power Generation,TX,CT,GAS,3,166.7,6.996022,2.5,0.377173
+55226,GT2,Freestone Power Generation,TX,CT,GAS,3,166.7,6.996022,2.5,0.377173
+55226,GT3,Freestone Power Generation,TX,CT,GAS,3,166.7,6.996022,2.5,0.377173
+55226,GT4,Freestone Power Generation,TX,CT,GAS,3,166.7,6.996022,2.5,0.377173
 55226,ST3,Freestone Power Generation,TX,CA,GAS,3,184.6,6.996022,2.5,0.377173
 55226,ST6,Freestone Power Generation,TX,CA,GAS,3,184.6,6.996022,2.5,0.377173
-55230,CT1,Jack County Generation Facility,TX,CT,GAS,3,170.0,7.226276,5.5,0.389588
-55230,CT2,Jack County Generation Facility,TX,CT,GAS,3,170.0,7.226276,5.5,0.389588
-55230,CT3,Jack County Generation Facility,TX,CT,GAS,3,170.0,7.226276,5.5,0.389588
-55230,CT4,Jack County Generation Facility,TX,CT,GAS,3,170.0,7.226276,5.5,0.389588
+55230,CT1,Jack County Generation Facility,TX,CT,GAS,3,170.0,7.226276,2.5,0.389588
+55230,CT2,Jack County Generation Facility,TX,CT,GAS,3,170.0,7.226276,2.5,0.389588
+55230,CT3,Jack County Generation Facility,TX,CT,GAS,3,170.0,7.226276,2.5,0.389588
+55230,CT4,Jack County Generation Facility,TX,CT,GAS,3,170.0,7.226276,2.5,0.389588
 55230,ST1,Jack County Generation Facility,TX,CA,GAS,3,300.0,7.226276,2.5,0.389588
 55230,ST2,Jack County Generation Facility,TX,CA,GAS,3,300.0,7.226276,2.5,0.389588
 55299,CTG1,Channel Energy Center,TX,CT,OTHER,5,215.0,7.0,5.0,0.27575
@@ -446,60 +446,60 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 55299,ST-1,Channel Energy Center,TX,CA,OTHER,5,285.0,7.0,5.0,0.27575
 55311,GEN1,BASF Freeport Works,TX,GT,GAS,3,81.0,5.8,5.5,0.284544
 55311,GEN2,BASF Freeport Works,TX,ST,GAS,3,11.7,5.8,3.5,0.284544
-55313,CTG1,Ingleside Cogeneration,TX,CT,GAS,3,170.1,5.8,5.5,0.286847
-55313,CTG2,Ingleside Cogeneration,TX,CT,GAS,3,170.1,5.8,5.5,0.286847
+55313,CTG1,Ingleside Cogeneration,TX,CT,GAS,3,170.1,5.8,2.5,0.286847
+55313,CTG2,Ingleside Cogeneration,TX,CT,GAS,3,170.1,5.8,2.5,0.286847
 55313,STG,Ingleside Cogeneration,TX,CA,GAS,3,176.8,5.8,2.5,0.286847
-55320,GT1,"Wise County Power Company, LLC",TX,CT,GAS,3,261.0,7.0684,5.5,0.381073
-55320,GT2,"Wise County Power Company, LLC",TX,CT,GAS,3,261.0,7.0684,5.5,0.381073
+55320,GT1,"Wise County Power Company, LLC",TX,CT,GAS,3,261.0,7.0684,2.5,0.381073
+55320,GT2,"Wise County Power Company, LLC",TX,CT,GAS,3,261.0,7.0684,2.5,0.381073
 55320,ST1,"Wise County Power Company, LLC",TX,CA,GAS,3,299.7,7.0684,2.5,0.381073
-55327,CTG1,Baytown Energy Center,TX,CT,GAS,3,219.3,6.140006,5.5,0.331024
-55327,CTG2,Baytown Energy Center,TX,CT,GAS,3,219.3,6.140006,5.5,0.331024
-55327,CTG3,Baytown Energy Center,TX,CT,GAS,3,219.3,6.140006,5.5,0.331024
+55327,CTG1,Baytown Energy Center,TX,CT,GAS,3,219.3,6.140006,2.5,0.331024
+55327,CTG2,Baytown Energy Center,TX,CT,GAS,3,219.3,6.140006,2.5,0.331024
+55327,CTG3,Baytown Energy Center,TX,CT,GAS,3,219.3,6.140006,2.5,0.331024
 55327,STG1,Baytown Energy Center,TX,CA,GAS,3,275.0,6.140006,2.5,0.331024
 55365,GT1,LaPorte Generating Station,TX,GT,GAS,3,59.0,13.284897,5.5,0.711324
 55365,GT2,LaPorte Generating Station,TX,GT,GAS,3,59.0,13.284897,5.5,0.711324
 55365,GT3,LaPorte Generating Station,TX,GT,GAS,3,59.0,13.284897,5.5,0.711324
 55365,GT4,LaPorte Generating Station,TX,GT,GAS,3,59.0,13.284897,5.5,0.711324
-55464,CTG1,Deer Park Energy Center,TX,CT,GAS,3,180.0,5.943036,5.5,0.320405
-55464,CTG2,Deer Park Energy Center,TX,CT,GAS,3,180.0,5.943036,5.5,0.320405
-55464,CTG3,Deer Park Energy Center,TX,CT,GAS,3,180.0,5.943036,5.5,0.320405
-55464,CTG4,Deer Park Energy Center,TX,CT,GAS,3,180.0,5.943036,5.5,0.320405
-55464,CTG6,Deer Park Energy Center,TX,CT,GAS,3,180.0,5.943036,5.5,0.320405
+55464,CTG1,Deer Park Energy Center,TX,CT,GAS,3,180.0,5.943036,2.5,0.320405
+55464,CTG2,Deer Park Energy Center,TX,CT,GAS,3,180.0,5.943036,2.5,0.320405
+55464,CTG3,Deer Park Energy Center,TX,CT,GAS,3,180.0,5.943036,2.5,0.320405
+55464,CTG4,Deer Park Energy Center,TX,CT,GAS,3,180.0,5.943036,2.5,0.320405
+55464,CTG6,Deer Park Energy Center,TX,CT,GAS,3,180.0,5.943036,2.5,0.320405
 55464,STG1,Deer Park Energy Center,TX,CA,GAS,3,276.0,5.943036,2.5,0.320405
 55470,ST1,South Houston Green Power Site,TX,CA,GAS,3,110.0,5.8,2.5,0.290218
-55470,TR1,South Houston Green Power Site,TX,CT,GAS,3,167.0,5.8,5.5,0.290218
-55470,TR2,South Houston Green Power Site,TX,CT,GAS,3,167.0,5.8,5.5,0.290218
-55470,TR3,South Houston Green Power Site,TX,CT,GAS,3,167.0,5.8,5.5,0.290218
+55470,TR1,South Houston Green Power Site,TX,CT,GAS,3,167.0,5.8,2.5,0.290218
+55470,TR2,South Houston Green Power Site,TX,CT,GAS,3,167.0,5.8,2.5,0.290218
+55470,TR3,South Houston Green Power Site,TX,CT,GAS,3,167.0,5.8,2.5,0.290218
 55480,ST1,Forney Power Plant,TX,CA,GAS,3,382.5,7.302958,2.5,0.393723
 55480,ST2,Forney Power Plant,TX,CA,GAS,3,382.5,7.302958,2.5,0.393723
-55480,U1,Forney Power Plant,TX,CT,GAS,3,188.2,7.302958,5.5,0.393723
-55480,U2,Forney Power Plant,TX,CT,GAS,3,188.2,7.302958,5.5,0.393723
-55480,U3,Forney Power Plant,TX,CT,GAS,3,188.2,7.302958,5.5,0.393723
-55480,U4,Forney Power Plant,TX,CT,GAS,3,188.2,7.302958,5.5,0.393723
-55480,U5,Forney Power Plant,TX,CT,GAS,3,188.2,7.302958,5.5,0.393723
-55480,U6,Forney Power Plant,TX,CT,GAS,3,188.2,7.302958,5.5,0.393723
-55501,CTG1,Tenaska Kiamichi Generating Station,OK,CT,GAS,3,183.9,8.118674,5.5,0.4377
-55501,CTG2,Tenaska Kiamichi Generating Station,OK,CT,GAS,3,183.9,8.118674,5.5,0.4377
-55501,CTG3,Tenaska Kiamichi Generating Station,OK,CT,GAS,3,183.9,8.118674,5.5,0.4377
-55501,CTG4,Tenaska Kiamichi Generating Station,OK,CT,GAS,3,183.9,8.118674,5.5,0.4377
+55480,U1,Forney Power Plant,TX,CT,GAS,3,188.2,7.302958,2.5,0.393723
+55480,U2,Forney Power Plant,TX,CT,GAS,3,188.2,7.302958,2.5,0.393723
+55480,U3,Forney Power Plant,TX,CT,GAS,3,188.2,7.302958,2.5,0.393723
+55480,U4,Forney Power Plant,TX,CT,GAS,3,188.2,7.302958,2.5,0.393723
+55480,U5,Forney Power Plant,TX,CT,GAS,3,188.2,7.302958,2.5,0.393723
+55480,U6,Forney Power Plant,TX,CT,GAS,3,188.2,7.302958,2.5,0.393723
+55501,CTG1,Tenaska Kiamichi Generating Station,OK,CT,GAS,3,183.9,8.118674,2.5,0.4377
+55501,CTG2,Tenaska Kiamichi Generating Station,OK,CT,GAS,3,183.9,8.118674,2.5,0.4377
+55501,CTG3,Tenaska Kiamichi Generating Station,OK,CT,GAS,3,183.9,8.118674,2.5,0.4377
+55501,CTG4,Tenaska Kiamichi Generating Station,OK,CT,GAS,3,183.9,8.118674,2.5,0.4377
 55501,STG1,Tenaska Kiamichi Generating Station,OK,CA,GAS,3,317.2,8.118674,2.5,0.4377
 55501,STG2,Tenaska Kiamichi Generating Station,OK,CA,GAS,3,317.2,8.118674,2.5,0.4377
 55708,STG4,Nacogdoches Generating Facility,TX,ST,OTHER,5,114.0,14.312469,5.0,0.0
-56152,CTG1,Freeport Energy Center,TX,CT,GAS,3,180.0,5.8,5.5,0.298547
+56152,CTG1,Freeport Energy Center,TX,CT,GAS,3,180.0,5.8,2.5,0.298547
 56152,STG1,Freeport Energy Center,TX,CA,GAS,3,80.0,5.8,2.5,0.298547
-56233,CT02,EG178 Facility,TX,CT,GAS,3,60.5,8.213939,5.5,0.435503
-56233,CTG1,EG178 Facility,TX,CT,GAS,3,60.5,8.213939,5.5,0.435503
+56233,CT02,EG178 Facility,TX,CT,GAS,3,60.5,8.213939,2.5,0.435503
+56233,CTG1,EG178 Facility,TX,CT,GAS,3,60.5,8.213939,2.5,0.435503
 56233,STG,EG178 Facility,TX,CA,GAS,3,32.9,8.213939,2.5,0.435503
-56349,CT1A,Quail Run Energy Center,TX,CT,GAS,3,90.6,8.879889,5.5,0.47874
-56349,CT1B,Quail Run Energy Center,TX,CT,GAS,3,90.6,8.879889,5.5,0.47874
-56349,CT2A,Quail Run Energy Center,TX,CT,GAS,3,86.5,8.879889,5.5,0.47874
-56349,CT2B,Quail Run Energy Center,TX,CT,GAS,3,86.5,8.879889,5.5,0.47874
+56349,CT1A,Quail Run Energy Center,TX,CT,GAS,3,90.6,8.879889,2.5,0.47874
+56349,CT1B,Quail Run Energy Center,TX,CT,GAS,3,90.6,8.879889,2.5,0.47874
+56349,CT2A,Quail Run Energy Center,TX,CT,GAS,3,86.5,8.879889,2.5,0.47874
+56349,CT2B,Quail Run Energy Center,TX,CT,GAS,3,86.5,8.879889,2.5,0.47874
 56349,ST1,Quail Run Energy Center,TX,CA,GAS,3,98.1,8.879889,2.5,0.47874
 56349,ST2,Quail Run Energy Center,TX,CA,GAS,3,98.1,8.879889,2.5,0.47874
-56350,CT1A,Colorado Bend Energy Center,TX,CT,GAS,3,90.0,8.533963,5.5,0.460087
-56350,CT1B,Colorado Bend Energy Center,TX,CT,GAS,3,90.0,8.533963,5.5,0.460087
-56350,CT2A,Colorado Bend Energy Center,TX,CT,GAS,3,90.0,8.533963,5.5,0.460087
-56350,CT2B,Colorado Bend Energy Center,TX,CT,GAS,3,90.0,8.533963,5.5,0.460087
+56350,CT1A,Colorado Bend Energy Center,TX,CT,GAS,3,90.0,8.533963,2.5,0.460087
+56350,CT1B,Colorado Bend Energy Center,TX,CT,GAS,3,90.0,8.533963,2.5,0.460087
+56350,CT2A,Colorado Bend Energy Center,TX,CT,GAS,3,90.0,8.533963,2.5,0.460087
+56350,CT2B,Colorado Bend Energy Center,TX,CT,GAS,3,90.0,8.533963,2.5,0.460087
 56350,CT4A,Colorado Bend Energy Center,TX,GT,GAS,3,37.0,8.533963,5.5,0.460087
 56350,CT4B,Colorado Bend Energy Center,TX,GT,GAS,3,37.0,8.533963,5.5,0.460087
 56350,ST1,Colorado Bend Energy Center,TX,CA,GAS,3,105.1,8.533963,2.5,0.460087
@@ -516,8 +516,8 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 56708,G2101,CFB Power Plant,TX,ST,GAS,3,155.0,15.830054,3.5,0.839309
 56708,G2201,CFB Power Plant,TX,ST,GAS,3,155.0,15.830054,3.5,0.839309
 56806,4,Cedar Bayou 4,TX,CA,GAS,3,178.5,6.604198,2.5,0.356051
-56806,41,Cedar Bayou 4,TX,CT,GAS,3,178.5,6.604198,5.5,0.356051
-56806,42,Cedar Bayou 4,TX,CT,GAS,3,178.5,6.604198,5.5,0.356051
+56806,41,Cedar Bayou 4,TX,CT,GAS,3,178.5,6.604198,2.5,0.356051
+56806,42,Cedar Bayou 4,TX,CT,GAS,3,178.5,6.604198,2.5,0.356051
 57020,GEN1,Westside Landfill Gas Recovery,TX,IC,OTHER,5,1.6,11.918867,5.0,0.0
 57020,GEN2,Westside Landfill Gas Recovery,TX,IC,OTHER,5,1.6,11.918867,5.0,0.0
 57165,GEN1,Farmers Branch Renewable Energy Facility,TX,IC,OTHER,5,1.6,11.798349,5.0,0.0
@@ -526,16 +526,16 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 57167,GEN2,Mesquite Creek LFGTE Project,TX,IC,OTHER,5,1.6,11.041431,5.0,0.0
 57322,GT01,Mont Belvieu Cogeneration Unit,TX,GT,GAS,3,15.0,5.8,5.5,0.285674
 57504,CHP1,TECO CHP-1,TX,GT,GAS,3,48.0,5.8,5.5,0.285568
-58001,CTG-1,Temple Power Station,TX,CT,GAS,3,232.0,7.831194,5.5,0.4222
-58001,CTG-2,Temple Power Station,TX,CT,GAS,3,232.0,7.831194,5.5,0.4222
-58001,CTG-3,Temple Power Station,TX,CT,GAS,3,232.0,7.831194,5.5,0.4222
-58001,CTG-4,Temple Power Station,TX,CT,GAS,3,232.0,7.831194,5.5,0.4222
+58001,CTG-1,Temple Power Station,TX,CT,GAS,3,232.0,7.831194,2.5,0.4222
+58001,CTG-2,Temple Power Station,TX,CT,GAS,3,232.0,7.831194,2.5,0.4222
+58001,CTG-3,Temple Power Station,TX,CT,GAS,3,232.0,7.831194,2.5,0.4222
+58001,CTG-4,Temple Power Station,TX,CT,GAS,3,232.0,7.831194,2.5,0.4222
 58001,STG-1,Temple Power Station,TX,CA,GAS,3,339.2,7.831194,2.5,0.4222
 58001,STG-2,Temple Power Station,TX,CA,GAS,3,339.2,7.831194,2.5,0.4222
-58005,CTG-1,Rayburn Energy Station,TX,CT,GAS,3,232.0,7.344928,5.5,0.395983
-58005,CTG-2,Rayburn Energy Station,TX,CT,GAS,3,232.0,7.344928,5.5,0.395983
+58005,CTG-1,Rayburn Energy Station,TX,CT,GAS,3,232.0,7.344928,2.5,0.395983
+58005,CTG-2,Rayburn Energy Station,TX,CT,GAS,3,232.0,7.344928,2.5,0.395983
 58005,STG-1,Rayburn Energy Station,TX,CA,GAS,3,339.2,7.344928,2.5,0.395983
-58151,GTG01,Central Utility Plant - Texas A&M,TX,CT,GAS,3,34.1,5.8,5.5,0.295891
+58151,GTG01,Central Utility Plant - Texas A&M,TX,CT,GAS,3,34.1,5.8,2.5,0.295891
 58151,STG02,Central Utility Plant - Texas A&M,TX,CA,GAS,3,11.0,5.8,2.5,0.295891
 58471,CTG1,Ector County Energy Center,TX,GT,GAS,3,179.4,11.667976,5.5,0.629048
 58471,CTG2,Ector County Energy Center,TX,GT,GAS,3,179.4,11.667976,5.5,0.629048
@@ -561,8 +561,8 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 59649,UNIT2,Nelson Gardens Landfill Gas to Energy,TX,IC,OTHER,5,1.1,11.251615,5.0,0.0
 59649,UNIT3,Nelson Gardens Landfill Gas to Energy,TX,IC,OTHER,5,1.1,11.251615,5.0,0.0
 59649,UNIT4,Nelson Gardens Landfill Gas to Energy,TX,IC,OTHER,5,1.1,11.251615,5.0,0.0
-59812,CGT4,Wolf Hollow II,TX,CT,GAS,3,360.0,6.826815,5.5,0.368052
-59812,CGT5,Wolf Hollow II,TX,CT,GAS,3,360.0,6.826815,5.5,0.368052
+59812,CGT4,Wolf Hollow II,TX,CT,GAS,3,360.0,6.826815,2.5,0.368052
+59812,CGT5,Wolf Hollow II,TX,CT,GAS,3,360.0,6.826815,2.5,0.368052
 59812,STG6,Wolf Hollow II,TX,CA,GAS,3,511.2,6.826815,2.5,0.368052
 59938,UNIT1,Sky Global Power One,TX,IC,GAS,3,8.5,9.581586,5.5,0.508016
 59938,UNIT2,Sky Global Power One,TX,IC,GAS,3,8.5,9.581586,5.5,0.508016
@@ -570,8 +570,8 @@ orispl,genid,pname,state,prmvr,fuel_name,fuel_id,capacity_mw,heat_rate_mmbtu_mwh
 59938,UNIT4,Sky Global Power One,TX,IC,GAS,3,8.5,9.581586,5.5,0.508016
 59938,UNIT5,Sky Global Power One,TX,IC,GAS,3,8.5,9.581586,5.5,0.508016
 59938,UNIT6,Sky Global Power One,TX,IC,GAS,3,8.5,9.581586,5.5,0.508016
-60122,CT7,Colorado Bend II,TX,CT,GAS,3,360.9,6.688235,5.5,0.360581
-60122,CT8,Colorado Bend II,TX,CT,GAS,3,360.9,6.688235,5.5,0.360581
+60122,CT7,Colorado Bend II,TX,CT,GAS,3,360.9,6.688235,2.5,0.360581
+60122,CT8,Colorado Bend II,TX,CT,GAS,3,360.9,6.688235,2.5,0.360581
 60122,STG9,Colorado Bend II,TX,CA,GAS,3,508.5,6.688235,2.5,0.360581
 60264,BCGT1,Bacliff Generating Station,TX,GT,GAS,3,71.2,13.333812,5.5,0.71367
 60264,BCGT2,Bacliff Generating Station,TX,GT,GAS,3,71.2,13.333812,5.5,0.71367

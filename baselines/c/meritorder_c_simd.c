@@ -3,7 +3,7 @@
  *
  * Uses explicit <arm_neon.h> 128-bit FP64 (float64x2_t) SIMD intrinsics for:
  *   1. Vectorized generator marginal-cost stack (vfmaq_f64, 2x unrolled = 4 units/iter)
- *   2. Vectorized 8,760h net-demand & VRE-served preparation (vfmsq_f64, vmaxq_f64, vminq_f64)
+ *   2. Vectorized 8,760h net-demand & VRE-served preparation (vmulq_f64, vsubq_f64, vmaxq_f64, vminq_f64)
  *   3. Vectorized prefix-sum product preparation (vmulq_f64)
  *   4. Lockstep 2-hour branchless binary search + NEON float64x2_t clearing & reduction
  * Matches the exact algorithm, validation, exit codes, and MORDOUT1 output of dist/meritorder_arm64.
@@ -31,10 +31,11 @@
 #define MAX_H         1000000U
 #define MAX_TAU       256U
 #define MAX_SHOCK     256U
-#define MAX_FUELS     6U
-#define FUEL_COAL     2U
-#define FUEL_GAS      3U
-#define N_METRICS     16U
+#define MAX_FUELS        6U
+#define MAX_INPUT_BYTES  33554432ULL
+#define FUEL_COAL        2U
+#define FUEL_GAS         3U
+#define N_METRICS        17U
 
 static inline int is_finite_f64(double x) {
     uint64_t bits;
@@ -119,10 +120,11 @@ static void stable_sort_indices(uint32_t *idx, uint32_t *tmp, const double *mc, 
     }
 }
 
-/* Lockstep 4-way branchless binary search for (q0, q1, qp0, qp1) to saturate Apple Silicon OOO */
+/* Lockstep 4-way branchless binary search for (q0, q1, qp0, qp1) with strict [0, G-1] index clamp */
 static inline void bsearch4_cum(
     const double *cum_k1,
     uint32_t g_cnt,
+    uint32_t steps,
     double q0,
     double q1,
     double qp0,
@@ -132,19 +134,13 @@ static inline void bsearch4_cum(
     uint32_t *op0,
     uint32_t *op1
 ) {
-    uint32_t lo0 = 0, hi0 = g_cnt - 1;
-    uint32_t lo1 = 0, hi1 = g_cnt - 1;
-    uint32_t lp0 = 0, hp0 = g_cnt - 1;
-    uint32_t lp1 = 0, hp1 = g_cnt - 1;
+    uint32_t last = g_cnt - 1;
+    uint32_t lo0 = 0, hi0 = last;
+    uint32_t lo1 = 0, hi1 = last;
+    uint32_t lp0 = 0, hp0 = last;
+    uint32_t lp1 = 0, hp1 = last;
 
-    /* Fixed iteration count ceil(log2(G)): completely branchless loop! */
-    uint32_t steps = 0;
-    uint32_t span = g_cnt - 1;
-    while (span > 0) {
-        span >>= 1;
-        steps++;
-    }
-    /* One extra guard step ensures exact convergence for all G >= 1 */
+    /* Fixed bit_length(G - 1) steps + clamp to G - 1 ensures exact convergence for all G >= 1 */
     for (uint32_t s = 0; s < steps; s++) {
         uint32_t m0 = (lo0 + hi0) >> 1;
         int c0 = (cum_k1[m0] < q0);
@@ -166,21 +162,22 @@ static inline void bsearch4_cum(
         lp1 = cp1 ? (mp1 + 1) : lp1;
         hp1 = cp1 ? hp1 : mp1;
     }
-    *o0 = lo0;
-    *o1 = lo1;
-    *op0 = lp0;
-    *op1 = lp1;
+    *o0 = (lo0 > last) ? last : lo0;
+    *o1 = (lo1 > last) ? last : lo1;
+    *op0 = (lp0 > last) ? last : lp0;
+    *op1 = (lp1 > last) ? last : lp1;
 }
 
-static inline uint32_t bsearch1_cum(const double *cum_k1, uint32_t g_cnt, double q) {
-    uint32_t lo = 0, hi = g_cnt - 1;
-    while (lo < hi) {
+static inline uint32_t bsearch1_cum(const double *cum_k1, uint32_t g_cnt, uint32_t steps, double q) {
+    uint32_t last = g_cnt - 1;
+    uint32_t lo = 0, hi = last;
+    for (uint32_t s = 0; s < steps; s++) {
         uint32_t mid = (lo + hi) >> 1;
         int c = (cum_k1[mid] < q);
         lo = c ? (mid + 1) : lo;
         hi = c ? hi : mid;
     }
-    return lo;
+    return (lo > last) ? last : lo;
 }
 
 typedef struct {
@@ -193,6 +190,21 @@ typedef struct {
     double cum_gas;
     uint64_t fid;
 } UnitRec;
+
+static int read_all(int fd, void *buf, size_t len) {
+    uint8_t *p = (uint8_t *)buf;
+    while (len > 0) {
+        ssize_t r = read(fd, p, len);
+        if (r < 0) {
+            if (errno == EINTR) continue;
+            return -1;
+        }
+        if (r == 0) return -1;
+        p += (size_t)r;
+        len -= (size_t)r;
+    }
+    return 0;
+}
 
 static int write_all(int fd, const void *buf, size_t len) {
     const uint8_t *p = (const uint8_t *)buf;
@@ -208,11 +220,20 @@ static int write_all(int fd, const void *buf, size_t len) {
     return 0;
 }
 
+static int ftruncate_retry(int fd, off_t len) {
+    while (ftruncate(fd, len) != 0) {
+        if (errno == EINTR) continue;
+        return -1;
+    }
+    return 0;
+}
+
 int main(int argc, char **argv) {
     if (argc != 3) return 1;
     const char *in_path = argv[1];
     const char *out_path = argv[2];
 
+    /* Read input into private anonymous memory (prevents external mutation / SIGBUS TOCTOU) */
     int fd = open(in_path, O_RDONLY);
     if (fd < 0) return 2;
     struct stat st_in;
@@ -220,18 +241,25 @@ int main(int argc, char **argv) {
         close(fd);
         return 2;
     }
+    if ((uint64_t)st_in.st_size > MAX_INPUT_BYTES) {
+        close(fd);
+        return 3;
+    }
     size_t fsize = (size_t)st_in.st_size;
-    const uint8_t *raw = (const uint8_t *)mmap(NULL, fsize, PROT_READ, MAP_PRIVATE, fd, 0);
+    uint8_t *raw = (uint8_t *)mmap(NULL, fsize, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    if (raw == MAP_FAILED) {
+        close(fd);
+        return 6;
+    }
+    if (read_all(fd, raw, fsize) != 0) {
+        close(fd);
+        munmap(raw, fsize);
+        return 2;
+    }
     close(fd);
-    if (raw == MAP_FAILED) return 2;
 
     if (strcmp(in_path, out_path) == 0) {
-        munmap((void *)raw, fsize);
-        return 4;
-    }
-    struct stat st_out;
-    if (stat(out_path, &st_out) == 0 && st_out.st_dev == st_in.st_dev && st_out.st_ino == st_in.st_ino) {
-        munmap((void *)raw, fsize);
+        munmap(raw, fsize);
         return 4;
     }
 
@@ -292,13 +320,11 @@ int main(int argc, char **argv) {
             return 7;
         }
     }
-    double total_gross_demand = 0.0;
     for (uint32_t t = 0; t < H; t++) {
         if (!is_finite_f64(dem[t]) || dem[t] < 0.0 ||
             !is_finite_f64(vre[t]) || vre[t] < 0.0) {
             return 7;
         }
-        total_gross_demand += dem[t];
     }
     for (uint32_t a = 0; a < n_tau; a++) {
         if (!is_finite_f64(tau_grid[a]) || tau_grid[a] < 0.0) return 7;
@@ -308,6 +334,13 @@ int main(int argc, char **argv) {
             !is_finite_f64(vre_mult[b]) || vre_mult[b] < 0.0) {
             return 7;
         }
+    }
+
+    uint32_t bsteps = 0;
+    uint32_t span = G - 1;
+    while (span > 0) {
+        span >>= 1;
+        bsteps++;
     }
 
     uint64_t g2 = (uint64_t)G + 2ULL;
@@ -383,18 +416,23 @@ int main(int argc, char **argv) {
 
         /* Vectorized 8,760h net-demand & VRE-served preparation */
         double vm = vre_mult[b];
+        double total_vre_srv = 0.0;
         uint32_t t = 0;
 #if defined(__aarch64__)
         float64x2_t v_vm = vdupq_n_f64(vm);
+        float64x2_t v_vsrv_acc = v_zero;
         for (; t + 1 < H; t += 2) {
             float64x2_t v_d = vld1q_f64(dem + t);
             float64x2_t v_r = vld1q_f64(vre + t);
             float64x2_t v_vs = vmulq_f64(v_vm, v_r);
             float64x2_t v_q = vmaxq_f64(v_zero, vsubq_f64(v_d, v_vs));
+            float64x2_t v_vsrv = vminq_f64(v_d, v_vs);
             vst1q_f64(q_net + t, v_q);
             vst1q_f64(q_plus + t, vaddq_f64(v_q, v_dk));
-            vst1q_f64(vre_srv + t, vminq_f64(v_d, v_vs));
+            vst1q_f64(vre_srv + t, v_vsrv);
+            v_vsrv_acc = vaddq_f64(v_vsrv_acc, v_vsrv);
         }
+        total_vre_srv = vaddvq_f64(v_vsrv_acc);
 #endif
         for (; t < H; t++) {
             double vs = vm * vre[t];
@@ -402,7 +440,9 @@ int main(int argc, char **argv) {
             if (q < 0.0) q = 0.0;
             q_net[t] = q;
             q_plus[t] = q + dk;
-            vre_srv[t] = (vs < dem[t]) ? vs : dem[t];
+            double vsrv = (vs < dem[t]) ? vs : dem[t];
+            vre_srv[t] = vsrv;
+            total_vre_srv += vsrv;
         }
 
         for (uint32_t a = 0; a < n_tau; a++) {
@@ -475,6 +515,10 @@ int main(int argc, char **argv) {
             unit_rec[G].cum_coal = rcoal;
             unit_rec[G].cum_gas = rgas;
 
+            if (!is_finite_f64(rk) || !is_finite_f64(rc) || !is_finite_f64(re) || !is_finite_f64(s_mc[G - 1])) {
+                return 7;
+            }
+
             double s_max = cum_k[G];
             const double *cum_k1 = cum_k + 1;
             int save_base = (a == 0 && b == 0);
@@ -502,12 +546,11 @@ int main(int argc, char **argv) {
             for (; t + 1 < H; t += 2) {
                 float64x2_t vq = vld1q_f64(q_net + t);
                 float64x2_t vqp = vld1q_f64(q_plus + t);
-                float64x2_t vdt = vld1q_f64(dem + t);
                 float64x2_t vvs = vld1q_f64(vre_srv + t);
 
                 uint32_t i0, i1, ip0, ip1;
                 bsearch4_cum(
-                    cum_k1, G,
+                    cum_k1, G, bsteps,
                     vgetq_lane_f64(vq, 0), vgetq_lane_f64(vq, 1),
                     vgetq_lane_f64(vqp, 0), vgetq_lane_f64(vqp, 1),
                     &i0, &i1, &ip0, &ip1
@@ -551,7 +594,7 @@ int main(int argc, char **argv) {
                 float64x2_t v_l_raw = vdivq_f64(vmulq_f64(vmulq_f64(v_fshare, vq), v_slope), v_p_safe);
                 float64x2_t v_l = vbslq_f64(m_valid_l, vminq_f64(v_one, v_l_raw), v_zero);
 
-                float64x2_t v_pay = vmulq_f64(v_p, vdt);
+                float64x2_t v_pay = vmulq_f64(v_p, vaddq_f64(vvs, v_srv));
                 float64x2_t v_ps = vsubq_f64(vmulq_f64(v_p, v_srv), v_cost);
 
                 a_p = vaddq_f64(a_p, v_p);
@@ -595,14 +638,14 @@ int main(int argc, char **argv) {
             for (; t < H; t++) {
                 double q = q_net[t];
                 double qp = q_plus[t];
-                double dt = dem[t];
+                double vsrv = vre_srv[t];
                 double p = 0.0, cost = 0.0, em = 0.0, srv = 0.0, unm = 0.0, cmw = 0.0, gmw = 0.0;
                 if (q > 0.0) {
                     if (q > s_max) {
                         p = voll; cost = unit_rec[G].cum_c; em = unit_rec[G].cum_e; srv = s_max;
                         unm = q - s_max; cmw = unit_rec[G].cum_coal; gmw = unit_rec[G].cum_gas; scar_cnt += 1.0;
                     } else {
-                        uint32_t idx = bsearch1_cum(cum_k1, G, q);
+                        uint32_t idx = bsearch1_cum(cum_k1, G, bsteps, q);
                         const UnitRec *ru = &unit_rec[idx];
                         double delta = q - ru->cum_k;
                         p = ru->s_mc;
@@ -615,7 +658,7 @@ int main(int argc, char **argv) {
                 }
                 double pp = 0.0;
                 if (qp > 0.0) {
-                    pp = (qp > s_max) ? voll : s_mc[bsearch1_cum(cum_k1, G, qp)];
+                    pp = (qp > s_max) ? voll : s_mc[bsearch1_cum(cum_k1, G, bsteps, qp)];
                 }
                 double slope = (pp - p) * inv_dk;
                 double lerner = 0.0;
@@ -624,12 +667,12 @@ int main(int argc, char **argv) {
                     if (lerner > 1.0) lerner = 1.0;
                 }
                 sum_p += p;
-                sum_pay += p * dt;
+                sum_pay += p * (vsrv + srv);
                 if (p > peak_p) peak_p = p;
                 sum_cost += cost;
                 sum_co2 += em;
                 sum_ps += p * srv - cost;
-                sum_vre_rev += p * vre_srv[t];
+                sum_vre_rev += p * vsrv;
                 sum_unmet += unm;
                 sum_slope += slope;
                 sum_lerner += lerner;
@@ -651,9 +694,10 @@ int main(int argc, char **argv) {
                 }
             }
 
+            double total_served_dem = total_vre_srv + sum_srv;
             double *dst = out_scen + ((uint64_t)a * n_shock + b) * N_METRICS;
             dst[0] = sum_p * inv_h;
-            dst[1] = (total_gross_demand > 0.0) ? (sum_pay / total_gross_demand) : 0.0;
+            dst[1] = (total_served_dem > 0.0) ? (sum_pay / total_served_dem) : 0.0;
             dst[2] = peak_p;
             dst[3] = sum_cost * inv_1e6;
             dst[4] = sum_co2 * inv_1e6;
@@ -668,6 +712,7 @@ int main(int argc, char **argv) {
             dst[13] = sum_coal * inv_1e6;
             dst[14] = sum_gas * inv_1e6;
             dst[15] = sum_srv * inv_1e6;
+            dst[16] = (sum_unmet * voll) * inv_1e6;
         }
     }
 
@@ -675,6 +720,12 @@ int main(int argc, char **argv) {
     uint64_t freq = read_timer_freq();
     uint64_t ticks = t1 - t0;
     uint64_t compute_ns = ticks_to_ns_safe(ticks, freq);
+
+    /* Post-compute output finiteness guard: never emit NaN or +/-Inf with exit 0 */
+    size_t n_out_f64 = (size_t)(n_scen * N_METRICS + 2ULL * H + 3ULL * G);
+    for (size_t k = 0; k < n_out_f64; k++) {
+        if (!is_finite_f64(out_scen[k])) return 7;
+    }
 
     uint64_t out_magic = MORDOUT_MAGIC;
     uint32_t zero32 = 0;
@@ -691,8 +742,22 @@ int main(int argc, char **argv) {
     memcpy(out_buf + 48, &compute_ns, 8);
     memcpy(out_buf + 56, &zero64, 8);
 
-    int ofd = open(out_path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    /* TOCTOU-free output open: open WITHOUT O_TRUNC, fstat(ofd), compare (st_dev, st_ino), then ftruncate */
+    int ofd = open(out_path, O_WRONLY | O_CREAT, 0644);
     if (ofd < 0) return 4;
+    struct stat st_out;
+    if (fstat(ofd, &st_out) != 0) {
+        close(ofd);
+        return 4;
+    }
+    if (st_out.st_dev == st_in.st_dev && st_out.st_ino == st_in.st_ino) {
+        close(ofd);
+        return 4;
+    }
+    if (S_ISREG(st_out.st_mode) && ftruncate_retry(ofd, 0) != 0) {
+        close(ofd);
+        return 5;
+    }
     if (write_all(ofd, out_buf, out_bytes) != 0) {
         close(ofd);
         return 5;

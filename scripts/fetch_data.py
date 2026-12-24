@@ -179,24 +179,20 @@ def _fetch_fuel_prices() -> tuple[list[float], dict[str, Any]]:
     mer_bytes, mer_meta = _http_get_bytes(SOURCES["eia_mer_t09_09"], timeout=60)
     mer_rows = list(csv.DictReader(io.StringIO(mer_bytes.decode("utf-8", errors="replace"))))
 
-    def latest_annual(msn: str) -> tuple[str, float]:
-        # Prefer 202513 (2025 annual average), fallback to latest available annual (*13)
-        cands = []
+    def annual_for_year(msn: str) -> tuple[str, float]:
+        # Strictly pin the target year annual average (YYYY13); never silently fall back
+        target_ym = f"{YEAR}13"
         for r in mer_rows:
-            if r.get("MSN") == msn:
-                ym = r.get("YYYYMM", "")
+            if r.get("MSN") == msn and r.get("YYYYMM", "").strip() == target_ym:
                 val = _parse_float(r.get("Value", ""))
-                if ym.endswith("13") and math.isfinite(val):
-                    cands.append((ym, val))
-        if not cands:
-            raise RuntimeError(f"Missing annual series {msn} in EIA MER T09.09")
-        cands.sort()
-        return cands[-1]
+                if math.isfinite(val) and val > 0.0:
+                    return target_ym, val
+        raise RuntimeError(f"Missing pinned {target_ym} annual series {msn} in EIA MER T09.09")
 
-    coal_ym, coal_usd = latest_annual("CLERDUS")
-    gas_ym, gas_usd = latest_annual("NGERDUS")
-    pet_ym, pet_usd = latest_annual("PAERDUS")
-    dist_ym, dist_usd = latest_annual("DKERDUS")
+    coal_ym, coal_usd = annual_for_year("CLERDUS")
+    gas_ym, gas_usd = annual_for_year("NGERDUS")
+    pet_ym, pet_usd = annual_for_year("PAERDUS")
+    dist_ym, dist_usd = annual_for_year("DKERDUS")
 
     # Cross-check with FRED daily Henry Hub natural gas spot price (DHHNGSP)
     fred_bytes, fred_meta = _http_get_bytes(SOURCES["fred_dhhngsp"], timeout=60)
@@ -207,7 +203,11 @@ def _fetch_fuel_prices() -> tuple[list[float], dict[str, Any]]:
             v = _parse_float(r.get("DHHNGSP", ""))
             if math.isfinite(v) and v > 0:
                 hh_2025.append(v)
-    hh_mean = statistics.mean(hh_2025) if hh_2025 else math.nan
+    if not hh_2025:
+        raise RuntimeError(f"No valid {YEAR} observations found in FRED DHHNGSP")
+    hh_mean = statistics.mean(hh_2025)
+    if not math.isfinite(hh_mean) or hh_mean <= 0.0:
+        raise RuntimeError(f"Non-finite FRED DHHNGSP mean for {YEAR}: {hh_mean}")
 
     # Base fuel prices ($/MMBtu) indexed by FUEL_* (0..5)
     # Nuclear (0) and Hydro (1) have heat_rate = 0 (fuel/VOM carried in VOM_MAP)
@@ -332,23 +332,28 @@ def _read_egrid_fleets() -> tuple[dict[str, list[dict[str, Any]]], dict[str, Any
             continue
         fc = pi["fuel_cat"]
         prmvr = r.get(gc["PRMVR"], "").strip()
-        # Exclude intermittent VRE (entered on hourly load side) and storage
-        if fc in ("WIND", "SOLAR") or prmvr in ("BA", "ES", "FW", "CP"):
+        # Exclude intermittent VRE (plant-level WIND/SOLAR AND generator-level PV/WT/WS, entered on hourly load side)
+        # and all storage technologies including pumped hydro storage (PS) and compressed air (CE).
+        if fc in ("WIND", "SOLAR") or prmvr in ("BA", "ES", "FW", "CP", "PS", "CE", "PV", "WT", "WS"):
             continue
 
-        if fc == "NUCLEAR":
-            fid = FUEL_NUCLEAR
-            vom = VOM_MAP["NUCLEAR"]
-        elif fc == "HYDRO":
+        # Generator-level conventional hydro prime mover (HY) always maps to HYDRO rather than inheriting
+        # co-located plant-level gas/nuclear fuel categories.
+        if prmvr == "HY" or fc == "HYDRO":
             fid = FUEL_HYDRO
             vom = VOM_MAP["HYDRO"]
+        elif fc == "NUCLEAR":
+            fid = FUEL_NUCLEAR
+            vom = VOM_MAP["NUCLEAR"]
         elif fc == "COAL":
             fid = FUEL_COAL
             vom = VOM_MAP["COAL"]
         elif fc == "GAS":
             fid = FUEL_GAS
+            # In EIA/eGRID prime-mover coding: CA (CC steam), CT (CC combustion turbine), CS (single-shaft CC),
+            # and CC are combined-cycle ($2.50/MWh); GT (simple-cycle combustion turbine) and IC are peakers ($5.50/MWh).
             if prmvr in ("CA", "CT", "CS", "CC"):
-                vom = VOM_MAP["GAS_CC"] if prmvr in ("CA", "CS", "CC") else VOM_MAP["GAS_CT"]
+                vom = VOM_MAP["GAS_CC"]
             elif prmvr in ("GT", "IC"):
                 vom = VOM_MAP["GAS_CT"]
             else:
@@ -473,16 +478,57 @@ def _read_egrid_fleets() -> tuple[dict[str, list[dict[str, Any]]], dict[str, Any
     return fleets, {"source": src_meta, "fleets": grid_summaries}
 
 
+def _linear_interpolate(arr: list[float], require_positive: bool, label: str) -> int:
+    """Fill contiguous missing runs via exact linear interpolation between bounding valid hours."""
+    n = len(arr)
+
+    def _is_valid(v: float) -> bool:
+        return math.isfinite(v) and (v > 0.0 if require_positive else v >= 0.0)
+
+    missing = 0
+    h = 0
+    while h < n:
+        if _is_valid(arr[h]):
+            h += 1
+            continue
+        start = h
+        while h < n and not _is_valid(arr[h]):
+            h += 1
+        end = h - 1
+        run_len = end - start + 1
+        missing += run_len
+        left = start - 1
+        right = h
+        if left >= 0 and right < n:
+            v_l = arr[left]
+            v_r = arr[right]
+            span = float(right - left)
+            for k in range(start, end + 1):
+                arr[k] = v_l + ((k - left) / span) * (v_r - v_l)
+        elif left >= 0:
+            for k in range(start, end + 1):
+                arr[k] = arr[left]
+        elif right < n:
+            for k in range(start, end + 1):
+                arr[k] = arr[right]
+        else:
+            raise RuntimeError(f"No valid observations for {label}")
+    return missing
+
+
 def _fetch_eia930_hourly() -> tuple[dict[str, list[dict[str, Any]]], dict[str, Any]]:
-    """Download 2025 full-year EIA-930 balance CSVs and extract 8,760h PJM & ERCOT profiles."""
+    """Download 2025 full-year EIA-930 balance CSVs and extract 8,760h PJM & ERCOT profiles + observed generation."""
     target_bas = {cfg["ba"]: key for key, cfg in GRIDS.items()}
     series: dict[str, dict[str, list[float]]] = {}
+    obs_gen: dict[str, dict[str, list[float]]] = {}
+    obs_keys = ("coal", "gas", "nuclear", "hydro", "oil", "interchange")
     for gk in GRIDS:
         series[gk] = {
             "demand_mw": [math.nan] * HOURS_IN_YEAR,
-            "wind_mw": [0.0] * HOURS_IN_YEAR,
-            "solar_mw": [0.0] * HOURS_IN_YEAR,
+            "wind_mw": [math.nan] * HOURS_IN_YEAR,
+            "solar_mw": [math.nan] * HOURS_IN_YEAR,
         }
+        obs_gen[gk] = {k: [math.nan] * HOURS_IN_YEAR for k in obs_keys}
 
     src_meta: dict[str, Any] = {}
     for key in ("eia930_2025_h1", "eia930_2025_h2"):
@@ -496,6 +542,12 @@ def _fetch_eia930_hourly() -> tuple[dict[str, list[dict[str, Any]]], dict[str, A
         i_utc = col["UTC Time at End of Hour"]
         i_dem_adj = col["Demand (MW) (Adjusted)"]
         i_dem_raw = col["Demand (MW)"]
+        i_coal_adj = col["Net Generation (MW) from Coal (Adjusted)"]
+        i_gas_adj = col["Net Generation (MW) from Natural Gas (Adjusted)"]
+        i_nuc_adj = col["Net Generation (MW) from Nuclear (Adjusted)"]
+        i_hyd_adj = col["Net Generation (MW) from Hydropower Excluding Pumped Storage (Adjusted)"]
+        i_oil_adj = col["Net Generation (MW) from All Petroleum Products (Adjusted)"]
+        i_int_adj = col["Total Interchange (MW) (Adjusted)"]
         # Exact column lookups (robust to EIA's known 'witho' typo on col 55)
         sol_cols = [
             i for i, h in enumerate(hdr)
@@ -506,9 +558,10 @@ def _fetch_eia930_hourly() -> tuple[dict[str, list[dict[str, Any]]], dict[str, A
             if h.strip().startswith("Net Generation (MW) from Wind") and "(Adjusted)" in h
         ]
         assert len(sol_cols) == 2 and len(wind_cols) == 2, f"Unexpected VRE columns: {sol_cols}, {wind_cols}"
+        max_col = max(i_dem_adj, i_coal_adj, i_gas_adj, i_nuc_adj, i_hyd_adj, i_oil_adj, i_int_adj, *sol_cols, *wind_cols)
 
         for row in reader:
-            if len(row) <= max(i_dem_adj, max(sol_cols), max(wind_cols)):
+            if len(row) <= max_col:
                 continue
             ba = row[i_ba].strip()
             if ba not in target_bas:
@@ -532,39 +585,44 @@ def _fetch_eia930_hourly() -> tuple[dict[str, list[dict[str, Any]]], dict[str, A
             if math.isfinite(dem) and dem > 0.0:
                 series[gk]["demand_mw"][h_idx] = dem
 
-            sol = sum(max(0.0, v) for c in sol_cols if math.isfinite(v := _parse_float(row[c])))
-            wnd = sum(max(0.0, v) for c in wind_cols if math.isfinite(v := _parse_float(row[c])))
-            series[gk]["solar_mw"][h_idx] = sol
-            series[gk]["wind_mw"][h_idx] = wnd
+            sol_vals = [v for c in sol_cols if math.isfinite(v := _parse_float(row[c]))]
+            if sol_vals:
+                series[gk]["solar_mw"][h_idx] = sum(max(0.0, v) for v in sol_vals)
+            wnd_vals = [v for c in wind_cols if math.isfinite(v := _parse_float(row[c]))]
+            if wnd_vals:
+                series[gk]["wind_mw"][h_idx] = sum(max(0.0, v) for v in wnd_vals)
+
+            for ok_name, ok_col in (
+                ("coal", i_coal_adj),
+                ("gas", i_gas_adj),
+                ("nuclear", i_nuc_adj),
+                ("hydro", i_hyd_adj),
+                ("oil", i_oil_adj),
+                ("interchange", i_int_adj),
+            ):
+                ov = _parse_float(row[ok_col])
+                if math.isfinite(ov):
+                    obs_gen[gk][ok_name][h_idx] = ov
 
     hourly_out: dict[str, list[dict[str, Any]]] = {}
     hourly_meta: dict[str, Any] = {}
+    observed_gen_meta: dict[str, Any] = {}
     start_dt = dt.datetime(YEAR, 1, 1, 0, 0)
 
     for gk, s in series.items():
         dem = s["demand_mw"]
-        missing_hours = 0
-        for h in range(HOURS_IN_YEAR):
-            if not math.isfinite(dem[h]) or dem[h] <= 0.0:
-                missing_hours += 1
-                # Linearly interpolate between nearest valid neighbors
-                prev_v = next((dem[j] for j in range(h - 1, -1, -1) if math.isfinite(dem[j]) and dem[j] > 0), math.nan)
-                next_v = next((dem[j] for j in range(h + 1, HOURS_IN_YEAR) if math.isfinite(dem[j]) and dem[j] > 0), math.nan)
-                if math.isfinite(prev_v) and math.isfinite(next_v):
-                    dem[h] = 0.5 * (prev_v + next_v)
-                elif math.isfinite(prev_v):
-                    dem[h] = prev_v
-                elif math.isfinite(next_v):
-                    dem[h] = next_v
-                else:
-                    raise RuntimeError(f"No valid demand rows for {gk}")
+        wnd = s["wind_mw"]
+        sol = s["solar_mw"]
+        missing_dem = _linear_interpolate(dem, require_positive=True, label=f"{gk}_demand")
+        missing_wnd = _linear_interpolate(wnd, require_positive=False, label=f"{gk}_wind")
+        missing_sol = _linear_interpolate(sol, require_positive=False, label=f"{gk}_solar")
 
         rows: list[dict[str, Any]] = []
         for h in range(HOURS_IN_YEAR):
             ts = (start_dt + dt.timedelta(hours=h)).strftime("%Y-%m-%d %H:00")
             d_val = round(dem[h], 3)
-            w_val = round(s["wind_mw"][h], 3)
-            so_val = round(s["solar_mw"][h], 3)
+            w_val = round(wnd[h], 3)
+            so_val = round(sol[h], 3)
             vre = round(w_val + so_val, 3)
             rows.append(
                 {
@@ -582,7 +640,9 @@ def _fetch_eia930_hourly() -> tuple[dict[str, list[dict[str, Any]]], dict[str, A
         net_d = [max(0.0, r["demand_mw"] - r["vre_mw"]) for r in rows]
         hourly_meta[gk] = {
             "hours": HOURS_IN_YEAR,
-            "interpolated_missing_demand_hours": missing_hours,
+            "interpolated_missing_demand_hours": missing_dem,
+            "interpolated_missing_wind_hours": missing_wnd,
+            "interpolated_missing_solar_hours": missing_sol,
             "gross_demand_twh": round(tot_d / 1e6, 4),
             "peak_gross_demand_mw": round(max(r["demand_mw"] for r in rows), 2),
             "wind_solar_twh": round(tot_vre / 1e6, 4),
@@ -590,12 +650,27 @@ def _fetch_eia930_hourly() -> tuple[dict[str, list[dict[str, Any]]], dict[str, A
             "peak_net_demand_mw": round(max(net_d), 2),
             "mean_net_demand_mw": round(sum(net_d) / HOURS_IN_YEAR, 2),
         }
+
+        og = obs_gen[gk]
+        obs_entry: dict[str, Any] = {}
+        for ok_name in obs_keys:
+            vals = [v for v in og[ok_name] if math.isfinite(v)]
+            obs_entry[f"{ok_name}_twh"] = round(sum(vals) / 1e6, 4)
+            obs_entry[f"{ok_name}_valid_hours"] = len(vals)
+        observed_gen_meta[gk] = obs_entry
+
         print(
             f"  [EIA930 {gk.upper():5s}] 8,760h | Gross={tot_d/1e6:6.2f} TWh (peak {max(r['demand_mw'] for r in rows):,.0f} MW) | "
-            f"VRE={tot_vre/1e6:5.2f} TWh ({100*tot_vre/tot_d:4.1f}%) | PeakNet={max(net_d):,.0f} MW | interp={missing_hours}h"
+            f"VRE={tot_vre/1e6:5.2f} TWh ({100*tot_vre/tot_d:4.1f}%) | PeakNet={max(net_d):,.0f} MW | "
+            f"interp(D/W/S)={missing_dem}/{missing_wnd}/{missing_sol}h | "
+            f"ObsCoal={obs_entry['coal_twh']:.2f} ObsGas={obs_entry['gas_twh']:.2f} TWh"
         )
 
-    return hourly_out, {"sources": src_meta, "hourly_summary": hourly_meta}
+    return hourly_out, {
+        "sources": src_meta,
+        "hourly_summary": hourly_meta,
+        "observed_generation_twh": observed_gen_meta,
+    }
 
 
 def pack_mord_binary(
@@ -728,6 +803,12 @@ def do_fetch() -> int:
             "shocks": SHOCKS,
         },
         "grids": GRIDS,
+        "assumed_inputs": {
+            "vom_usd_per_mwh": VOM_MAP,
+            "biomass_other_fuel_usd_per_mmbtu": 3.00,
+            "heat_rate_clamp_bounds_mmbtu_per_mwh": {FUEL_NAMES[k]: list(v) for k, v in HEAT_RATE_BOUNDS.items()},
+            "co2_rate_clamp_bounds_t_per_mwh": {FUEL_NAMES[k]: list(v) for k, v in CO2_RATE_BOUNDS.items()},
+        },
         "fuel_prices": fuel_meta,
         "egrid2023": egrid_meta,
         "eia930_2025": eia_meta,
@@ -736,6 +817,21 @@ def do_fetch() -> int:
     MANIFEST_PATH.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {MANIFEST_PATH.relative_to(ROOT)} with {len(pinned_files)} SHA-256 pinned files.")
     return 0
+
+
+def _check_source_meta(name: str, obj: Any) -> str | None:
+    if not isinstance(obj, dict):
+        return f"missing source metadata dict for {name}"
+    url = obj.get("url")
+    nbytes = obj.get("bytes")
+    sha = obj.get("sha256")
+    if not isinstance(url, str) or not url.startswith("https://"):
+        return f"invalid source URL for {name}: {url!r}"
+    if not isinstance(nbytes, int) or nbytes <= 0:
+        return f"invalid source byte count for {name}: {nbytes!r}"
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{64}", sha):
+        return f"invalid source SHA-256 for {name}: {sha!r}"
+    return None
 
 
 def do_verify() -> int:
@@ -748,6 +844,51 @@ def do_verify() -> int:
     except (OSError, json.JSONDecodeError) as exc:
         print(f"FAIL: invalid JSON in {MANIFEST_PATH}: {exc}", file=sys.stderr)
         return 1
+
+    if manifest.get("schema_version") != 1 or manifest.get("year") != YEAR or manifest.get("binary_format") != "MORD0001":
+        print("FAIL: manifest header metadata mismatch", file=sys.stderr)
+        return 1
+
+    # Enforce upstream source provenance metadata for all 5 federal downloads
+    fuel_meta = manifest.get("fuel_prices", {})
+    egrid_meta = manifest.get("egrid2023", {})
+    eia_meta = manifest.get("eia930_2025", {})
+    source_checks = [
+        ("eia_mer_t09_09", fuel_meta.get("eia_mer_t09_09")),
+        ("fred_dhhngsp", fuel_meta.get("fred_dhhngsp")),
+        ("egrid2023_rev2", egrid_meta.get("source")),
+        ("eia930_2025_h1", eia_meta.get("sources", {}).get("eia930_2025_h1")),
+        ("eia930_2025_h2", eia_meta.get("sources", {}).get("eia930_2025_h2")),
+    ]
+    for s_name, s_obj in source_checks:
+        err = _check_source_meta(s_name, s_obj)
+        if err:
+            print(f"FAIL: {err}", file=sys.stderr)
+            return 1
+
+    resolved_fp = fuel_meta.get("resolved_2025_prices_usd_per_mmbtu", {})
+    for k in ("coal_CLERDUS", "natural_gas_NGERDUS", "petroleum_PAERDUS", "distillate_DKERDUS"):
+        rec = resolved_fp.get(k)
+        if not isinstance(rec, dict) or rec.get("period") != f"{YEAR}13" or not isinstance(rec.get("value"), (int, float)) or not math.isfinite(rec["value"]) or rec["value"] <= 0:
+            print(f"FAIL: invalid or unpinned fuel price receipt {k}: {rec!r}", file=sys.stderr)
+            return 1
+    hh_mean = resolved_fp.get("henry_hub_DHHNGSP_2025_mean")
+    hh_days = resolved_fp.get("henry_hub_DHHNGSP_2025_days")
+    if not isinstance(hh_mean, (int, float)) or not math.isfinite(hh_mean) or hh_mean <= 0 or not isinstance(hh_days, int) or hh_days <= 0:
+        print(f"FAIL: invalid FRED DHHNGSP receipt: mean={hh_mean!r}, days={hh_days!r}", file=sys.stderr)
+        return 1
+
+    obs_gen = eia_meta.get("observed_generation_twh", {})
+    for gk in ("pjm", "ercot"):
+        og = obs_gen.get(gk)
+        if not isinstance(og, dict):
+            print(f"FAIL: missing observed 2025 EIA-930 generation receipt for {gk}", file=sys.stderr)
+            return 1
+        for fk in ("coal_twh", "gas_twh", "nuclear_twh", "hydro_twh"):
+            v = og.get(fk)
+            if not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0:
+                print(f"FAIL: invalid observed generation receipt {gk}.{fk}={v!r}", file=sys.stderr)
+                return 1
 
     files = manifest.get("files")
     if not isinstance(files, dict) or len(files) == 0:
@@ -782,7 +923,7 @@ def do_verify() -> int:
             )
             return 1
 
-    print(f"OK: verified {len(files)} pinned dataset files against data/manifest.json (read-only)")
+    print(f"OK: verified {len(files)} pinned dataset files and 5 upstream federal source receipts against data/manifest.json (read-only)")
     return 0
 
 

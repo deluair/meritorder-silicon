@@ -27,12 +27,12 @@ if str(REPO_ROOT) not in sys.path:
 from silicon.arm64 import FP, LR, SP, Arm64Asm  # noqa: E402
 from silicon.macho import emit_macho_arm64  # noqa: E402
 from silicon.runtime_helpers import (  # noqa: E402
-    emit_check_not_same_file_subroutine,
+    emit_check_not_same_path_subroutine,
     emit_exit,
     emit_mmap_anon,
-    emit_open_lseek_mmap_ro_subroutine,
     emit_print_newline,
     emit_print_u64_subroutine,
+    emit_read_input_private_subroutine,
     emit_write_file_subroutine,
     emit_write_literal,
 )
@@ -48,7 +48,8 @@ MAX_SHOCK = 256
 MAX_FUELS = 6
 FUEL_COAL = 2
 FUEL_GAS = 3
-N_METRICS = 16
+N_METRICS = 17
+SCEN_STRIDE_BYTES = N_METRICS * 8  # 136 bytes per scenario
 
 # Stack context struct offsets (pointed to by callee-saved x19, 512 B frame)
 CTX_RAW_IN = 0
@@ -107,6 +108,9 @@ CTX_T1 = 456
 CTX_SAVE_BASE = 464
 CTX_CUR_DST = 472
 CTX_N_SCEN = 480
+CTX_IN_DEV = 488
+CTX_IN_INO = 496
+CTX_TOT_VRE_SRV = 504
 CTX_FRAME_SIZE = 512
 
 # Per-unit 64-byte cache-line record offsets inside unit_rec[i]
@@ -205,6 +209,30 @@ def emit_validate_f64_array_subroutine(asm: Arm64Asm) -> None:
 
     asm.label(done)
     asm.fmov_d(0, 2)
+    asm.ldp_post(FP, LR, SP, 16)
+    asm.ret()
+
+
+def emit_validate_f64_finite_only_subroutine(asm: Arm64Asm) -> None:
+    """Verify every FP64 in [ptr, ptr + 8*count) is finite (neither NaN nor +/-Inf).
+
+    Input:  x0 = ptr, x1 = count
+    Exits with code 7 if any output value overflowed or became NaN. Preserves x19-x28, FP, LR.
+    """
+    asm.label("_validate_f64_finite_only")
+    asm.stp_pre(FP, LR, SP, -16)
+    asm.mov_imm64(9, 0x7FF0000000000000)
+    asm.label("_vff_loop")
+    asm.cbz(1, "_vff_done")
+    asm.ldr_post(10, 0, 8)
+    asm.and_reg(11, 10, 9)
+    asm.cmp(11, 9)
+    asm.b_cond("ne", "_vff_ok")
+    emit_exit(asm, 7)
+    asm.label("_vff_ok")
+    asm.sub_imm(1, 1, 1)
+    asm.b("_vff_loop")
+    asm.label("_vff_done")
     asm.ldp_post(FP, LR, SP, 16)
     asm.ret()
 
@@ -529,6 +557,11 @@ def emit_clear_scenario_subroutine(asm: Arm64Asm) -> None:
     asm.b("_cs_bs4")
     asm.label("_cs_bs4_done")
 
+    # Clamp all 4 search indices strictly to [0, G - 1] (x24 = G - 1) on scarcity queries
+    for r in (0, 2, 4, 6):
+        asm.cmp(r, 24)
+        asm.csel(r, 24, r, "hi")
+
     # Results: i0=x0, i1=x2, ip0=x4, ip1=x6
     # Compute cache-line pointers: x10 = &unit_rec[i0], x11 = &unit_rec[i1]
     asm.lsl_imm(10, 0, 6)
@@ -545,71 +578,55 @@ def emit_clear_scenario_subroutine(asm: Arm64Asm) -> None:
     asm.ldr_d(7, 11, REC_S_MC)
     asm.ins_d_from_d0(3, 1, 7)  # v3 = [s_mc[i0], s_mc[i1]]
 
-    # v_delta = v0 - v2 (keep in v2!)
+    # v_delta = v0 - v2 (keep in v2)
     asm.fsub_2d(2, 0, 2)  # v2 = delta
 
     # Masks: m_pos (v4) = (vq > 0), m_scar (v5) = (vq > s_max)
     asm.fcmgt_2d(4, 0, 31)  # v4 = m_pos
-    asm.fcmgt_2d(5, 0, 9)  # v5 = m_scar
+    asm.fcmgt_2d(5, 0, 9)   # v5 = m_scar
 
-    # v_p (v6) = bsl(m_pos, bsl(m_scar, voll, v_m), 0)
+    # v_p (v6) = m_pos ? (m_scar ? voll : v_m) : 0.0
     asm.orr_v16b(6, 5, 5)
-    asm.bsl_16b(6, 8, 3)  # m_scar ? voll : v_m
-    asm.and_v16b(6, 6, 4)  # m_pos ? (...) : 0.0  -> v6 = v_p!
-
-    # Accumulate a_p (v16) and a_peak_p (v18)
-    asm.fadd_2d(16, 16, 6)
-    asm.fmax_2d(18, 18, 6)
+    asm.bsl_16b(6, 8, 3)
+    asm.and_v16b(6, 6, 4)
+    asm.fadd_2d(16, 16, 6)   # a_p += v_p
+    asm.fmax_2d(18, 18, 6)   # a_peak_p = max(a_peak_p, v_p)
 
     # v_srv (v7) = m_pos ? (m_scar ? s_max : vq) : 0.0
     asm.orr_v16b(7, 5, 5)
     asm.bsl_16b(7, 9, 0)
-    asm.and_v16b(7, 7, 4)  # v7 = v_srv
-    asm.fadd_2d(30, 30, 7)  # a_srv += v_srv
+    asm.and_v16b(7, 7, 4)
+    asm.fadd_2d(30, 30, 7)   # a_srv += v_srv
 
-    # v_unm = m_scar ? (vq - s_max) : 0.0; v_scar_inc = m_scar ? 1.0 : 0.0
-    asm.fsub_2d(3, 0, 9)  # vq - s_max (clobbers v3 = v_m? wait: need v_m for cost! Save v_m first!)
-    # Reload v_m? Better: compute v_cost BEFORE clobbering v3! Let's compute cost right here:
-    # Wait: v3 still holds v_m BEFORE fsub_2d! Let's not clobber v3 above — redo order cleanly:
-    # Actually let's use a tiny stack spill or clean register order — we already wrote fsub_2d above,
-    # wait we are in Python building instructions, let's just emit in the right order!
-    asm.words.pop()  # undo that single fsub_2d so we do cost first cleanly!
+    # Save q_plus (v1) to [SP + 144] to free v1 for served expenditure & prefix gathers
+    asm.str_q(1, SP, 144)
 
-    # v_cost: load cum_c into v3_tmp? Use v_srv(v7) saved in stack [SP+144] or compute ps right away!
-    # Wait: v_p is in v6, v_srv is in v7, v_m is in v3, v_delta is in v2, m_pos in v4, m_scar in v5!
-    # We have v_cost = m_pos ? (m_scar ? cum_c[G] : (cum_c + delta * v_m)) : 0
-    # Compute p*srv BEFORE clobbering v7:
-    asm.fmul_2d(7, 6, 7)  # v7 = v_p * v_srv (for PS = p*srv - cost!)
+    # Consumer expenditure on SERVED demand (vre_srv + srv) & VRE revenue
+    asm.lsl_imm(9, 25, 3)  # t * 8
+    asm.ldr(12, 19, CTX_VRE_SRV)
+    asm.add(12, 12, 9)
+    asm.ldr_q(1, 12, 0)     # v1 = vre_srv[t..t+1]
+    asm.fmla_2d(22, 6, 1)   # a_vrev += v_p * vre_srv
+    asm.fadd_2d(1, 1, 7)    # v1 = vre_srv + v_srv = total_served_demand
+    asm.fmla_2d(17, 6, 1)   # a_pay += v_p * total_served_demand
 
-    # Load cum_c into scratch? We need 1 temp reg -> push v1 (q_plus) to [SP+144] so v1 is FREE!
-    asm.str_q(1, SP, 144)  # save q_plus at [SP+144], now v1 is FREE!
-
-    # v1 = [cum_c[i0], cum_c[i1]]
+    # Dispatchable revenue p*srv in v7; v_cost = m_pos ? (m_scar ? cum_c[G] : (cum_c + delta * v_m)) : 0
+    asm.fmul_2d(7, 6, 7)    # v7 = v_p * v_srv
+    asm.fmul_2d(3, 2, 3)    # v3 = delta * s_mc
     asm.ldr_d(1, 10, REC_CUM_C)
-    asm.ldr_d(0, 11, REC_CUM_C)  # wait: v0 is vq! Save vq? No, we can reload vq from [x27 + t*8] if needed!
-    # Even cleaner: save v0 (vq) too? Wait: we only need v0 for (vq - s_max) and (firm_share * vq * slope).
-    # Let's undo those 2 loads and keep v0 intact by using v3 for v_cost after v_m*v_delta!
-    asm.words.pop()
-    asm.words.pop()
-
-    # Look: v3 = v_m, v2 = v_delta -> v3 = v_delta * v_m!
-    asm.fmul_2d(3, 2, 3)  # v3 = delta * s_mc
-    asm.ldr_d(1, 10, REC_CUM_C)
-    # Insert cum_c[i1] via GP reg x12 + ins_d_from_x! ZERO extra vector reg needed!!
     asm.ldr(12, 11, REC_CUM_C)
-    asm.ins_d_from_x(1, 1, 12)  # v1 = [cum_c[i0], cum_c[i1]]!
-    asm.fadd_2d(3, 1, 3)  # v3 = cum_c + delta * s_mc
+    asm.ins_d_from_x(1, 1, 12)  # v1 = [cum_c[i0], cum_c[i1]]
+    asm.fadd_2d(3, 1, 3)    # v3 = cum_c + delta * s_mc
     asm.orr_v16b(1, 5, 5)
-    asm.bsl_16b(1, 13, 3)  # m_scar ? cum_c[G] : (cum_c + delta * s_mc)
-    asm.and_v16b(1, 1, 4)  # v1 = v_cost!
+    asm.bsl_16b(1, 13, 3)   # m_scar ? cum_c[G] : (cum_c + delta * s_mc)
+    asm.and_v16b(1, 1, 4)   # v1 = v_cost
     asm.fadd_2d(19, 19, 1)  # a_cost += v_cost
-    asm.fsub_2d(7, 7, 1)  # v7 = v_p * v_srv - v_cost = v_ps!
+    asm.fsub_2d(7, 7, 1)    # v7 = v_p * v_srv - v_cost = v_ps
     asm.fadd_2d(21, 21, 7)  # a_ps += v_ps
 
-    # Now v1, v3, v7 are ALL FREE!
-    # v_unm & v_scar_inc
-    asm.fsub_2d(1, 0, 9)  # vq - s_max
-    asm.and_v16b(1, 1, 5)  # m_scar ? (vq - s_max) : 0
+    # Unmet energy & scarcity hour counter
+    asm.fsub_2d(1, 0, 9)    # vq - s_max
+    asm.and_v16b(1, 1, 5)   # m_scar ? (vq - s_max) : 0
     asm.fadd_2d(23, 23, 1)  # a_unm += v_unm
     asm.and_v16b(1, 12, 5)  # m_scar ? 1.0 : 0.0
     asm.fadd_2d(24, 24, 1)  # a_scar += v_scar_inc
@@ -621,11 +638,11 @@ def emit_clear_scenario_subroutine(asm: Arm64Asm) -> None:
     asm.ldr_d(3, 10, REC_S_CO2)
     asm.ldr(12, 11, REC_S_CO2)
     asm.ins_d_from_x(3, 1, 12)
-    asm.fmla_2d(1, 2, 3)  # v1 = cum_e + delta * s_co2
+    asm.fmla_2d(1, 2, 3)
     asm.orr_v16b(3, 5, 5)
-    asm.bsl_16b(3, 14, 1)  # m_scar ? cum_e[G] : v1
-    asm.and_v16b(3, 3, 4)  # v3 = v_em
-    asm.fadd_2d(20, 20, 3)  # a_co2 += v_em
+    asm.bsl_16b(3, 14, 1)
+    asm.and_v16b(3, 3, 4)
+    asm.fadd_2d(20, 20, 3)
 
     # Coal & Gas generation: load s_fid[i0] (x12), s_fid[i1] (x13)
     asm.ldr(12, 10, REC_FID)
@@ -639,15 +656,15 @@ def emit_clear_scenario_subroutine(asm: Arm64Asm) -> None:
     asm.cmp_imm(13, FUEL_COAL)
     asm.csel(1, 14, 15, "eq")
     asm.ins_d_from_x(3, 0, 0)
-    asm.ins_d_from_x(3, 1, 1)  # v3 = is_coal
+    asm.ins_d_from_x(3, 1, 1)
     asm.ldr_d(1, 10, REC_CUM_COAL)
     asm.ldr(0, 11, REC_CUM_COAL)
-    asm.ins_d_from_x(1, 1, 0)  # v1 = cum_coal
-    asm.fmla_2d(1, 2, 3)  # cum_coal + delta * is_coal
+    asm.ins_d_from_x(1, 1, 0)
+    asm.fmla_2d(1, 2, 3)
     asm.orr_v16b(3, 5, 5)
-    asm.bsl_16b(3, 15, 1)  # m_scar ? cum_coal[G] : v1
+    asm.bsl_16b(3, 15, 1)
     asm.and_v16b(3, 3, 4)
-    asm.fadd_2d(28, 28, 3)  # a_coal += v_cmw
+    asm.fadd_2d(28, 28, 3)
 
     # is_gas vector in v3
     asm.cmp_imm(12, FUEL_GAS)
@@ -655,30 +672,20 @@ def emit_clear_scenario_subroutine(asm: Arm64Asm) -> None:
     asm.cmp_imm(13, FUEL_GAS)
     asm.csel(1, 14, 15, "eq")
     asm.ins_d_from_x(3, 0, 0)
-    asm.ins_d_from_x(3, 1, 1)  # v3 = is_gas
+    asm.ins_d_from_x(3, 1, 1)
     asm.ldr_d(1, 10, REC_CUM_GAS)
     asm.ldr(0, 11, REC_CUM_GAS)
-    asm.ins_d_from_x(1, 1, 0)  # v1 = cum_gas
-    asm.fmla_2d(1, 2, 3)  # cum_gas + delta * is_gas
+    asm.ins_d_from_x(1, 1, 0)
+    asm.fmla_2d(1, 2, 3)
     asm.ldr_q(7, SP, 128)  # v7 = cum_gas[G]
     asm.orr_v16b(3, 5, 5)
     asm.bsl_16b(3, 7, 1)
     asm.and_v16b(3, 3, 4)
-    asm.fadd_2d(29, 29, 3)  # a_gas += v_gmw
+    asm.fadd_2d(29, 29, 3)
 
-    # Consumer Payment & VRE Revenue: load dem[t..t+1] and vre_srv[t..t+1]
-    asm.lsl_imm(9, 25, 3)  # t * 8
-    asm.ldr(10, 19, CTX_DEM)
-    asm.add(10, 10, 9)
-    asm.ldr_q(1, 10, 0)  # v1 = dem[t..t+1]
-    asm.fmla_2d(17, 6, 1)  # a_pay += v_p * dem
-    asm.ldr(10, 19, CTX_VRE_SRV)
-    asm.add(10, 10, 9)
-    asm.ldr_q(1, 10, 0)  # v1 = vre_srv[t..t+1]
-    asm.fmla_2d(22, 6, 1)  # a_vrev += v_p * vre_srv
-
-    # Withholding Price P(Q+dK), Slope, and Strategic Lerner Index!
+    # Withholding Price P(Q+dK), Slope, and System-Stack Lerner Proxy
     # Reload q_plus into v1; gather s_mc[ip0] (x4), s_mc[ip1] (x6) from s_mc (x22)
+    asm.lsl_imm(9, 25, 3)  # t * 8 (used below for optional baseline hourly trace store)
     asm.ldr_q(1, SP, 144)  # v1 = q_plus
     asm.ldr_d_reg_lsl3(2, 22, 4)  # d2 = s_mc[ip0]
     asm.lsl_imm(12, 6, 3)
@@ -761,8 +768,12 @@ def emit_clear_scenario_subroutine(asm: Arm64Asm) -> None:
     asm.b("_cs_bst")
     asm.label("_cs_bst_done")
 
-    # Pack single hour into lane 0 of vectors with lane 1 = 0.0 -> reuse exact same NEON math!
-    # Wait: even simpler, load into lane 0 and set lane 1 = 0.0 for q & qp!
+    # Clamp tail search indices strictly to [0, G - 1]
+    for r in (0, 4):
+        asm.cmp(r, 24)
+        asm.csel(r, 24, r, "hi")
+
+    # Pack single hour into lane 0 of vectors with lane 1 = 0.0
     asm.movz(12, 0)
     asm.ins_d_from_x(0, 1, 12)  # v0 = [q, 0.0]
     asm.ins_d_from_x(1, 1, 12)  # v1 = [qp, 0.0]
@@ -776,8 +787,8 @@ def emit_clear_scenario_subroutine(asm: Arm64Asm) -> None:
     asm.ldr_d(3, 10, REC_S_MC)
     asm.ins_d_from_x(3, 1, 12)
 
-    asm.fcmgt_2d(4, 0, 31)  # m_pos (lane 1 is 0 since q1=0!)
-    asm.fcmgt_2d(5, 0, 9)  # m_scar (lane 1 is 0!)
+    asm.fcmgt_2d(4, 0, 31)  # m_pos (lane 1 is 0 since q1=0)
+    asm.fcmgt_2d(5, 0, 9)   # m_scar (lane 1 is 0)
 
     asm.orr_v16b(6, 5, 5)
     asm.bsl_16b(6, 8, 3)
@@ -787,11 +798,19 @@ def emit_clear_scenario_subroutine(asm: Arm64Asm) -> None:
 
     asm.orr_v16b(7, 5, 5)
     asm.bsl_16b(7, 9, 0)
-    asm.and_v16b(7, 7, 4)
+    asm.and_v16b(7, 7, 4)  # v7 = [srv, 0]
     asm.fadd_2d(30, 30, 7)
-    asm.fmul_2d(7, 6, 7)  # p * srv
 
+    # Save [qp, 0] to [SP+144]; compute VRE revenue & served consumer expenditure
     asm.str_q(1, SP, 144)
+    asm.ldr(13, 19, CTX_VRE_SRV)
+    asm.ldr_d_reg_lsl3(1, 13, 25)
+    asm.ins_d_from_x(1, 1, 12)  # v1 = [vre_srv, 0]
+    asm.fmla_2d(22, 6, 1)       # a_vrev += p * vre_srv
+    asm.fadd_2d(1, 1, 7)        # v1 = [vre_srv + srv, 0]
+    asm.fmla_2d(17, 6, 1)       # a_pay += p * (vre_srv + srv)
+
+    asm.fmul_2d(7, 6, 7)  # p * srv
     asm.fmul_2d(3, 2, 3)
     asm.ldr_d(1, 10, REC_CUM_C)
     asm.ins_d_from_x(1, 1, 12)
@@ -846,15 +865,6 @@ def emit_clear_scenario_subroutine(asm: Arm64Asm) -> None:
     asm.and_v16b(3, 3, 4)
     asm.fadd_2d(29, 29, 3)
 
-    asm.ldr(10, 19, CTX_DEM)
-    asm.ldr_d_reg_lsl3(1, 10, 25)
-    asm.ins_d_from_x(1, 1, 12)
-    asm.fmla_2d(17, 6, 1)
-    asm.ldr(10, 19, CTX_VRE_SRV)
-    asm.ldr_d_reg_lsl3(1, 10, 25)
-    asm.ins_d_from_x(1, 1, 12)
-    asm.fmla_2d(22, 6, 1)
-
     asm.ldr_q(1, SP, 144)  # [qp, 0]
     asm.ldr_d_reg_lsl3(2, 22, 4)
     asm.ins_d_from_x(2, 1, 12)
@@ -886,22 +896,30 @@ def emit_clear_scenario_subroutine(asm: Arm64Asm) -> None:
     asm.ldr(10, 19, CTX_OUT_H_LERNER)
     asm.str_d_reg_lsl3(2, 10, 25)
 
-    # ---------------- HORIZONTAL REDUCTION & STORE 16 METRICS ----------------
+    # ---------------- HORIZONTAL REDUCTION & STORE 17 METRICS ----------------
     asm.label("_cs_reduce")
-    asm.ldr(10, 19, CTX_CUR_DST)  # x10 = dst (16 f64)
+    asm.ldr(10, 19, CTX_CUR_DST)  # x10 = dst (17 f64 = 136 B)
     asm.ldr_d(1, 19, CTX_INV_H)  # d1 = 1/H
     asm.ldr_d_lit(2, "_c_inv_1e6")  # d2 = 1e-6
     asm.ldr_d_lit(3, "_c_inv_1e3")  # d3 = 1e-3
     asm.ldr_d_lit(4, "_c_1000")  # d4 = 1000.0
-    asm.ldr_d(5, 19, CTX_TOT_DEM)  # d5 = total_gross_demand
+
+    # Compute sum_srv (d7) and total_served_demand (d5 = total_vre_srv + sum_srv)
+    asm.faddp_d(7, 30)  # d7 = sum_srv
+    asm.ldr_d(5, 19, CTX_TOT_VRE_SRV)
+    asm.fadd_d(5, 5, 7)  # d5 = total_served_demand
+
+    # 15: net_load_twh = sum_srv * 1e-6
+    asm.fmul_d(0, 7, 2)
+    asm.str_d(0, 10, 120)
 
     # 0: mean_price = sum_p * inv_h
     asm.faddp_d(0, 16)
     asm.fmul_d(0, 0, 1)
     asm.str_d(0, 10, 0)
 
-    # 1: load_wtd_price = (tot_dem > 0) ? sum_pay / tot_dem : 0.0
-    asm.faddp_d(6, 17)  # d6 = sum_pay (also used for metric 6!)
+    # 1: load_wtd_price = (total_served_dem > 0) ? sum_pay / total_served_dem : 0.0
+    asm.faddp_d(6, 17)  # d6 = sum_pay (also used for metric 6)
     asm.fcmp_d_zero(5)
     asm.b_cond("gt", "_cs_lw_pos")
     asm.movz(11, 0)
@@ -931,7 +949,7 @@ def emit_clear_scenario_subroutine(asm: Arm64Asm) -> None:
     asm.fmul_d(0, 0, 2)
     asm.str_d(0, 10, 40)
 
-    # 6: total_consumer_pay_musd
+    # 6: total_consumer_pay_musd (on served demand)
     asm.fmul_d(0, 6, 2)
     asm.str_d(0, 10, 48)
 
@@ -940,10 +958,13 @@ def emit_clear_scenario_subroutine(asm: Arm64Asm) -> None:
     asm.fmul_d(0, 0, 2)
     asm.str_d(0, 10, 56)
 
-    # 8: total_unmet_gwh
-    asm.faddp_d(0, 23)
-    asm.fmul_d(0, 0, 3)
+    # 8: total_unmet_gwh & 16: total_unserved_loss_musd = (sum_unmet * voll) * 1e-6
+    asm.faddp_d(7, 23)  # d7 = sum_unmet
+    asm.fmul_d(0, 7, 3)
     asm.str_d(0, 10, 64)
+    asm.fmul_d(0, 7, 8)  # d8 holds voll (lane 0 of v8)
+    asm.fmul_d(0, 0, 2)
+    asm.str_d(0, 10, 128)
 
     # 9: scarcity_hours
     asm.faddp_d(0, 24)
@@ -973,11 +994,6 @@ def emit_clear_scenario_subroutine(asm: Arm64Asm) -> None:
     asm.faddp_d(0, 29)
     asm.fmul_d(0, 0, 2)
     asm.str_d(0, 10, 112)
-
-    # 15: net_load_twh
-    asm.faddp_d(0, 30)
-    asm.fmul_d(0, 0, 2)
-    asm.str_d(0, 10, 120)
 
     # Restore callee-saved q8..q15 and x20..x28
     for k, q in enumerate(range(8, 16)):
@@ -1017,21 +1033,22 @@ def build_meritorder_binary(out_path: pathlib.Path) -> dict:
     asm.str(20, 19, CTX_IN_PATH)
     asm.str(21, 19, CTX_OUT_PATH)
 
-    # Open, fstat64, lseek, mmap input RO (min_size = 128)
+    # Open, fstat64, and read input into private anonymous memory (min_size = 128)
     asm.mov(0, 20)
     asm.movz(1, 128)
-    asm.bl("_open_mmap_ro")
-    # x0 = raw_in, x1 = fsize, x2 = in_dev, x3 = in_ino
+    asm.bl("_read_input_private")
+    # x0 = raw_in (private copy), x1 = fsize, x2 = in_dev, x3 = in_ino
     asm.str(0, 19, CTX_RAW_IN)
     asm.str(1, 19, CTX_FSIZE)
+    asm.str(2, 19, CTX_IN_DEV)
+    asm.str(3, 19, CTX_IN_INO)
     asm.mov(22, 0)  # x22 = raw_in
     asm.mov(23, 1)  # x23 = fsize
 
-    # Guard against input == output aliasing BEFORE any O_TRUNC
+    # Fast-path same-path check; authoritative fd (st_dev, st_ino) check happens in _write_file before ftruncate
     asm.mov(0, 20)
     asm.mov(1, 21)
-    # x2, x3 already hold (in_dev, in_ino)
-    asm.bl("_check_not_same_file")
+    asm.bl("_check_not_same_path")
 
     # ---------------- Validate Header (exit 3 on failure) ----------------
     asm.ldr(0, 22, 0)
@@ -1268,9 +1285,10 @@ def build_meritorder_binary(out_path: pathlib.Path) -> dict:
     asm.add(14, 14, 23)
     asm.str(14, 19, CTX_TMP)
 
-    # Output buffer: 64 + 128 * n_scen + 16 * H + 24 * G
+    # Output buffer: 64 + 136 * n_scen + 16 * H + 24 * G
     asm.ldr(9, 19, CTX_N_SCEN)
-    asm.lsl_imm(10, 9, 7)  # 128 * n_scen
+    asm.movz(11, SCEN_STRIDE_BYTES)
+    asm.mul(10, 9, 11)  # 136 * n_scen
     asm.add_imm(10, 10, 64)
     asm.lsl_imm(11, 25, 4)  # 16 * H
     asm.add(10, 10, 11)
@@ -1285,7 +1303,8 @@ def build_meritorder_binary(out_path: pathlib.Path) -> dict:
     asm.add_imm(14, 14, 64)
     asm.str(14, 19, CTX_OUT_SCEN)
     asm.ldr(9, 19, CTX_N_SCEN)
-    asm.lsl_imm(9, 9, 7)  # 128 * n_scen
+    asm.movz(11, SCEN_STRIDE_BYTES)
+    asm.mul(9, 9, 11)  # 136 * n_scen
     asm.add(14, 14, 9)
     asm.str(14, 19, CTX_OUT_H_PRICE)
     asm.lsl_imm(11, 25, 3)  # 8 * H
@@ -1363,13 +1382,14 @@ def build_meritorder_binary(out_path: pathlib.Path) -> dict:
     asm.str_d(1, 12, 0)
     asm.label("_mc0_done")
 
-    # 3. Vectorized NEON .2d 8,760h net-demand & VRE-served preparation
+    # 3. Vectorized NEON .2d 8,760h net-demand & VRE-served preparation (+ total_vre_srv reduction)
     asm.ldr(9, 19, CTX_VRE_MULT)
     asm.ldr_d_reg_lsl3(4, 9, 20)
     asm.dup_2d_elem0(4, 4)  # v4 = vre_mult[b]
     asm.ldr_d(5, 19, CTX_DK)
     asm.dup_2d_elem0(5, 5)  # v5 = dk
-    asm.movi_v16b(6, 0)  # v6 = 0.0
+    asm.movi_v16b(6, 0)     # v6 = 0.0
+    asm.movi_v16b(16, 0)    # v16 = total_vre_srv accumulator (2d)
 
     asm.ldr(9, 19, CTX_DEM)
     asm.ldr(10, 19, CTX_VRE)
@@ -1389,6 +1409,7 @@ def build_meritorder_binary(out_path: pathlib.Path) -> dict:
     asm.fmax_2d(3, 6, 3)  # v3 = q_net = max(0, dem - vs)
     asm.fadd_2d(7, 3, 5)  # v7 = q_plus = q_net + dk
     asm.fmin_2d(2, 0, 2)  # v2 = vre_srv = min(dem, vs)
+    asm.fadd_2d(16, 16, 2)  # v16 += vre_srv
     asm.str_q(3, 11, 0)
     asm.str_q(7, 12, 0)
     asm.str_q(2, 13, 0)
@@ -1401,6 +1422,7 @@ def build_meritorder_binary(out_path: pathlib.Path) -> dict:
     asm.b("_qprep_loop2")
 
     asm.label("_qprep_tail")
+    asm.faddp_d(16, 16)  # d16 = horizontal sum of even pairs
     asm.cmp(14, 25)
     asm.b_cond("hs", "_qprep_done")
     asm.ldr_d(0, 9, 0)
@@ -1410,10 +1432,12 @@ def build_meritorder_binary(out_path: pathlib.Path) -> dict:
     asm.fmax_d(3, 6, 3)
     asm.fadd_d(7, 3, 5)
     asm.fmin_d(2, 0, 2)
+    asm.fadd_d(16, 16, 2)
     asm.str_d(3, 11, 0)
     asm.str_d(7, 12, 0)
     asm.str_d(2, 13, 0)
     asm.label("_qprep_done")
+    asm.str_d(16, 19, CTX_TOT_VRE_SRV)
 
     # Inner loop: carbon price a = 0 .. n_tau - 1 (x22 = a, x23 = n_tau)
     asm.movz(22, 0)
@@ -1610,7 +1634,25 @@ def build_meritorder_binary(out_path: pathlib.Path) -> dict:
     asm.str_d(3, 1, REC_CUM_COAL)
     asm.str_d(4, 1, REC_CUM_GAS)
 
-    # Compute save_base = (a == 0 && b == 0) and cur_scen_dst = out_scen + (a*n_shock + b)*128
+    # Reject intermediate stack overflow (NaN / +/-Inf in s_max, cum_c[G], cum_e[G], or s_mc[G-1])
+    asm.mov_imm64(15, 0x7FF0000000000000)
+    for dreg, tag in ((0, "rk"), (1, "rc"), (2, "re")):
+        asm.fmov_x_d(11, dreg)
+        asm.and_reg(12, 11, 15)
+        asm.cmp(12, 15)
+        asm.b_cond("ne", f"_psum_fin_{tag}")
+        emit_exit(asm, 7)
+        asm.label(f"_psum_fin_{tag}")
+    asm.ldr(10, 19, CTX_S_MC)
+    asm.sub_imm(11, 24, 1)
+    asm.ldr_reg_lsl3(11, 10, 11)  # raw bits of s_mc[G-1]
+    asm.and_reg(12, 11, 15)
+    asm.cmp(12, 15)
+    asm.b_cond("ne", "_psum_fin_smc")
+    emit_exit(asm, 7)
+    asm.label("_psum_fin_smc")
+
+    # Compute save_base = (a == 0 && b == 0) and cur_scen_dst = out_scen + (a*n_shock + b)*136
     asm.orr_reg(9, 20, 22)
     asm.cmp_imm(9, 0)
     asm.cset(10, "eq")
@@ -1618,7 +1660,8 @@ def build_meritorder_binary(out_path: pathlib.Path) -> dict:
 
     asm.mul(11, 22, 21)  # a * n_shock
     asm.add(11, 11, 20)  # + b
-    asm.lsl_imm(11, 11, 7)  # * 128 bytes
+    asm.movz(12, SCEN_STRIDE_BYTES)
+    asm.mul(11, 11, 12)  # * 136 bytes
     asm.ldr(12, 19, CTX_OUT_SCEN)
     asm.add(12, 12, 11)
     asm.str(12, 19, CTX_CUR_DST)
@@ -1678,6 +1721,18 @@ def build_meritorder_binary(out_path: pathlib.Path) -> dict:
     asm.udiv(14, 14, 21)  # (r * 1e9) / freq
     asm.add(22, 13, 14)  # x22 = compute_ns
 
+    # Post-compute output finiteness guard: reject NaN or +/-Inf across all output f64 values (exit 7)
+    asm.ldr(0, 19, CTX_OUT_SCEN)
+    asm.ldr(1, 19, CTX_N_SCEN)
+    asm.movz(9, N_METRICS)
+    asm.mul(1, 1, 9)  # n_scen * 17
+    asm.lsl_imm(9, 25, 1)  # 2 * H
+    asm.add(1, 1, 9)
+    asm.add(1, 1, 24)
+    asm.add(1, 1, 24)
+    asm.add(1, 1, 24)  # + 3 * G
+    asm.bl("_validate_f64_finite_only")
+
     # Populate MORDOUT1 64-byte output header
     asm.ldr(10, 19, CTX_OUT_BUF)
     asm.mov_imm64(11, MORDOUT_MAGIC)
@@ -1697,10 +1752,12 @@ def build_meritorder_binary(out_path: pathlib.Path) -> dict:
     asm.str(22, 10, 48)  # compute_ns
     asm.str(11, 10, 56)  # reserved2 = 0
 
-    # Write output file via partial-write-safe SYS_write loop
+    # TOCTOU-free write output file (open without O_TRUNC, fstat64 check, ftruncate, EINTR-safe write)
     asm.ldr(0, 19, CTX_OUT_PATH)
     asm.mov(1, 10)
     asm.ldr(2, 19, CTX_OUT_BYTES)
+    asm.ldr(3, 19, CTX_IN_DEV)
+    asm.ldr(4, 19, CTX_IN_INO)
     asm.bl("_write_file")
 
     # Print compact stdout receipt (zero printf!)
@@ -1718,11 +1775,12 @@ def build_meritorder_binary(out_path: pathlib.Path) -> dict:
     emit_exit(asm, 0)
 
     # ==================== SUBROUTINES ====================
-    emit_open_lseek_mmap_ro_subroutine(asm)
-    emit_check_not_same_file_subroutine(asm)
+    emit_read_input_private_subroutine(asm)
+    emit_check_not_same_path_subroutine(asm)
     emit_write_file_subroutine(asm)
     emit_print_u64_subroutine(asm)
     emit_validate_f64_array_subroutine(asm)
+    emit_validate_f64_finite_only_subroutine(asm)
     emit_stable_sort_subroutine(asm)
     emit_clear_scenario_subroutine(asm)
 

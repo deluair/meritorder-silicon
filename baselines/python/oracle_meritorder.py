@@ -40,6 +40,7 @@ SCENARIO_METRIC_NAMES = [
     "coal_gen_twh",
     "gas_gen_twh",
     "net_load_twh",
+    "total_unserved_loss_musd",
 ]
 N_METRICS = len(SCENARIO_METRIC_NAMES)
 
@@ -179,8 +180,6 @@ def run_oracle(inp: dict[str, Any]) -> dict[str, Any]:
     base_stack_mc = np.zeros(g_cnt, dtype=np.float64)
     base_stack_fid = np.zeros(g_cnt, dtype=np.float64)
 
-    total_gross_demand = float(np.sum(dem))
-
     t0 = time.perf_counter_ns()
     for b in range(n_shock):
         # Fuel price vector for shock b (scales Natural Gas fuel_id == 3)
@@ -193,6 +192,7 @@ def run_oracle(inp: dict[str, Any]) -> dict[str, Any]:
         q_net = np.maximum(0.0, dem - vre_scaled)
         q_plus = q_net + dk
         vre_served = np.minimum(dem, vre_scaled)
+        total_vre_served = float(np.sum(vre_served))
 
         for a in range(n_tau):
             mc = mc0 + tau_grid[a] * co2
@@ -265,26 +265,33 @@ def run_oracle(inp: dict[str, Any]) -> dict[str, Any]:
             lerner = np.zeros(h_cnt, dtype=np.float64)
             lerner[valid_l] = np.minimum(1.0, (firm_share * q_net[valid_l] * slope[valid_l]) / price[valid_l])
 
-            pay = price * dem
+            # Consumer expenditure is strictly on SERVED energy (VRE served + dispatchable served);
+            # unserved energy welfare loss (VOLL * unmet) is accounted separately.
+            served_total = vre_served + served
+            pay = price * served_total
             vre_rev = price * vre_served
+            sum_unmet = float(np.sum(unmet))
+            sum_served_disp = float(np.sum(served))
+            total_served_dem = total_vre_served + sum_served_disp
 
             s_idx = a * n_shock + b
             scenarios[s_idx, 0] = float(np.sum(price)) / h_cnt
-            scenarios[s_idx, 1] = float(np.sum(pay)) / total_gross_demand if total_gross_demand > 0.0 else 0.0
+            scenarios[s_idx, 1] = float(np.sum(pay)) / total_served_dem if total_served_dem > 0.0 else 0.0
             scenarios[s_idx, 2] = float(np.max(price))
             scenarios[s_idx, 3] = float(np.sum(cost)) / 1e6
             scenarios[s_idx, 4] = float(np.sum(emiss)) / 1e6
             scenarios[s_idx, 5] = float(np.sum(ps)) / 1e6
             scenarios[s_idx, 6] = float(np.sum(pay)) / 1e6
             scenarios[s_idx, 7] = float(np.sum(vre_rev)) / 1e6
-            scenarios[s_idx, 8] = float(np.sum(unmet)) / 1e3
+            scenarios[s_idx, 8] = sum_unmet / 1e3
             scenarios[s_idx, 9] = float(np.sum(scar_mask))
             scenarios[s_idx, 10] = (float(np.sum(slope)) / h_cnt) * 1000.0
             scenarios[s_idx, 11] = float(np.sum(lerner)) / h_cnt
             scenarios[s_idx, 12] = float(np.max(lerner))
             scenarios[s_idx, 13] = float(np.sum(coal_mwh)) / 1e6
             scenarios[s_idx, 14] = float(np.sum(gas_mwh)) / 1e6
-            scenarios[s_idx, 15] = float(np.sum(served)) / 1e6
+            scenarios[s_idx, 15] = sum_served_disp / 1e6
+            scenarios[s_idx, 16] = (sum_unmet * voll) / 1e6
 
             if a == 0 and b == 0:
                 base_hourly_price[:] = price

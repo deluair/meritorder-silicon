@@ -73,6 +73,55 @@
       "firm_share": 0.15
     }
   },
+  "assumed_inputs": {
+    "vom_usd_per_mwh": {
+      "NUCLEAR": 9.0,
+      "HYDRO": 1.5,
+      "COAL": 4.5,
+      "GAS_CC": 2.5,
+      "GAS_CT": 5.5,
+      "GAS_OTHER": 3.5,
+      "OIL": 6.0,
+      "OTHER": 5.0
+    },
+    "biomass_other_fuel_usd_per_mmbtu": 3.0,
+    "heat_rate_clamp_bounds_mmbtu_per_mwh": {
+      "COAL": [
+        7.5,
+        16.0
+      ],
+      "GAS": [
+        5.8,
+        16.5
+      ],
+      "OIL": [
+        7.5,
+        18.0
+      ],
+      "OTHER": [
+        7.0,
+        18.0
+      ]
+    },
+    "co2_rate_clamp_bounds_t_per_mwh": {
+      "COAL": [
+        0.65,
+        1.5
+      ],
+      "GAS": [
+        0.28,
+        1.1
+      ],
+      "OIL": [
+        0.5,
+        1.4
+      ],
+      "OTHER": [
+        0.0,
+        1.2
+      ]
+    }
+  },
   "fuel_prices": {
     "eia_mer_t09_09": {
       "url": "https://www.eia.gov/totalenergy/data/browser/csv.php?tbl=T09.09",
@@ -125,29 +174,29 @@
     },
     "fleets": {
       "pjm": {
-        "n_generators": 2344,
-        "total_dispatchable_mw": 194680.3,
+        "n_generators": 2312,
+        "total_dispatchable_mw": 189612.9,
         "capacity_by_fuel_mw": {
           "COAL": 39272.5,
-          "GAS": 102705.1,
-          "HYDRO": 8335.0,
-          "NUCLEAR": 34467.6,
-          "OIL": 7283.2,
+          "GAS": 102683.6,
+          "HYDRO": 3290.3,
+          "NUCLEAR": 34466.6,
+          "OIL": 7283.0,
           "OTHER": 2616.9
         },
         "count_by_fuel": {
           "COAL": 91,
-          "GAS": 934,
-          "HYDRO": 287,
-          "NUCLEAR": 32,
-          "OIL": 365,
+          "GAS": 923,
+          "HYDRO": 268,
+          "NUCLEAR": 31,
+          "OIL": 364,
           "OTHER": 635
         },
         "heat_rate_and_co2_cleaning": {
           "imputed_hr": 128,
-          "clamped_hr": 316,
+          "clamped_hr": 312,
           "imputed_co2": 125,
-          "clamped_co2": 174
+          "clamped_co2": 166
         }
       },
       "ercot": {
@@ -197,49 +246,83 @@
       "pjm": {
         "hours": 8760,
         "interpolated_missing_demand_hours": 1,
+        "interpolated_missing_wind_hours": 1,
+        "interpolated_missing_solar_hours": 1,
         "gross_demand_twh": 843.1941,
         "peak_gross_demand_mw": 160560.0,
-        "wind_solar_twh": 56.7933,
+        "wind_solar_twh": 56.7967,
         "wind_solar_share_pct": 6.74,
         "peak_net_demand_mw": 150466.0,
-        "mean_net_demand_mw": 89771.77
+        "mean_net_demand_mw": 89771.38
       },
       "ercot": {
         "hours": 8760,
         "interpolated_missing_demand_hours": 24,
-        "gross_demand_twh": 487.9146,
+        "interpolated_missing_wind_hours": 24,
+        "interpolated_missing_solar_hours": 24,
+        "gross_demand_twh": 487.9571,
         "peak_gross_demand_mw": 83597.0,
-        "wind_solar_twh": 182.2846,
-        "wind_solar_share_pct": 37.36,
+        "wind_solar_twh": 182.6093,
+        "wind_solar_share_pct": 37.42,
         "peak_net_demand_mw": 69167.0,
-        "mean_net_demand_mw": 34889.27
+        "mean_net_demand_mw": 34857.06
+      }
+    },
+    "observed_generation_twh": {
+      "pjm": {
+        "coal_twh": 145.8723,
+        "coal_valid_hours": 8759,
+        "gas_twh": 366.5874,
+        "gas_valid_hours": 8759,
+        "nuclear_twh": 270.8266,
+        "nuclear_valid_hours": 8759,
+        "hydro_twh": 15.506,
+        "hydro_valid_hours": 8759,
+        "oil_twh": 5.3395,
+        "oil_valid_hours": 8759,
+        "interchange_twh": 17.9685,
+        "interchange_valid_hours": 8735
+      },
+      "ercot": {
+        "coal_twh": 63.2073,
+        "coal_valid_hours": 8736,
+        "gas_twh": 199.6224,
+        "gas_valid_hours": 8736,
+        "nuclear_twh": 41.9357,
+        "nuclear_valid_hours": 8736,
+        "hydro_twh": 0.5361,
+        "hydro_valid_hours": 8736,
+        "oil_twh": 0.0,
+        "oil_valid_hours": 0,
+        "interchange_twh": -0.2981,
+        "interchange_valid_hours": 8712
       }
     }
   },
   "files": {
     "data/pjm_generators.csv": {
-      "bytes": 156825,
-      "sha256": "8867671bf22aa2a77fcb2a3fa4082a8c573fa8c1370c85b979b4902d3eef1cbf"
+      "bytes": 154960,
+      "sha256": "5d52cb4dedf92870fcdc40c0276ba62666643167d44610bccf881af7e32dcd40"
     },
     "data/pjm_hourly_2025.csv": {
-      "bytes": 438788,
-      "sha256": "bcb9d7126a06a786f7e115f24cfb309bddcdc826b464fad4105c6529651f5660"
+      "bytes": 438801,
+      "sha256": "3371983e72c79b7cb89eba35afe283fd5b2a920195d5895cc5626bee0bb9aa17"
     },
     "data/pjm_2025.bin": {
-      "bytes": 225032,
-      "sha256": "503609283e8436f2bd6da520ce6fdc34d57df5c689a01f499f7a8ae50540155f"
+      "bytes": 223880,
+      "sha256": "60b972d56eec71b414d8b57e675eeaa12e22497b4ee11a2806020d4c29742167"
     },
     "data/ercot_generators.csv": {
       "bytes": 91642,
-      "sha256": "2b01edef0a6cf356226a1aa05ccffb1d5c2dd91987b4f9afc32694a33e7cf163"
+      "sha256": "4fca6d5a517bc4515fa870a4e798f9716e0de3f4928b849820e4d761f34e9821"
     },
     "data/ercot_hourly_2025.csv": {
-      "bytes": 448736,
-      "sha256": "a81f0af71506662cc6d677dd4a847a93a209cf90a503287a3a1c45416677034b"
+      "bytes": 449102,
+      "sha256": "7ff15391e0ea0ff50f24298d3a98f6972095cd49f5e2ae492b4737e8905de84b"
     },
     "data/ercot_2025.bin": {
       "bytes": 191912,
-      "sha256": "818b23ab78e4455e7a49ea89a67c992abd84341e0909035787a100785db817d5"
+      "sha256": "94924fc574d98e1eac6a0f4a81fa1ab38eba1e1fe94189967bb995c40c2019bb"
     }
   }
 }
