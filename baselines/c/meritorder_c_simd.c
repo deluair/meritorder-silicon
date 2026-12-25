@@ -1,11 +1,13 @@
 /*
- * meritorder_c_simd.c — Matched ARM64 NEON-C baseline (-O3 -mcpu=native)
+ * meritorder_c_simd.c — Fair algorithm-matched ARM64 NEON-C baseline (-O3 -mcpu=native)
  *
- * Uses explicit <arm_neon.h> 128-bit FP64 (float64x2_t) SIMD intrinsics for:
+ * Strict IEEE-754 (no -ffast-math, no inline compute asm) with explicit <arm_neon.h>
+ * 128-bit FP64 (float64x2_t) SIMD intrinsics for:
  *   1. Vectorized generator marginal-cost stack (vfmaq_f64, 2x unrolled = 4 units/iter)
- *   2. Vectorized 8,760h net-demand & VRE-served preparation (vmulq_f64, vsubq_f64, vmaxq_f64, vminq_f64)
- *   3. Vectorized prefix-sum product preparation (vmulq_f64)
- *   4. Lockstep 2-hour branchless binary search + NEON float64x2_t clearing & reduction
+ *   2. Deterministic InsertionSort(16) + cached-key branched Bottom-Up MergeSort
+ *   3. Vectorized 8,760h net-demand & VRE-served preparation (vmulq_f64, vsubq_f64, vmaxq_f64, vminq_f64)
+ *   4. Vectorized prefix-sum product preparation (vmulq_f64)
+ *   5. Inlined lockstep 4-way branchless binary search + restrict-qualified clear_hours_neon()
  * Matches the exact algorithm, validation, exit codes, and MORDOUT1 output of dist/meritorder_arm64.
  */
 
@@ -36,6 +38,14 @@
 #define FUEL_COAL        2U
 #define FUEL_GAS         3U
 #define N_METRICS        17U
+
+#if defined(__GNUC__) || defined(__clang__)
+#define MORD_ALWAYS_INLINE static inline __attribute__((always_inline))
+#define MORD_NOINLINE      static __attribute__((noinline))
+#else
+#define MORD_ALWAYS_INLINE static inline
+#define MORD_NOINLINE      static
+#endif
 
 static inline int is_finite_f64(double x) {
     uint64_t bits;
@@ -72,7 +82,12 @@ static inline uint64_t ticks_to_ns_safe(uint64_t ticks, uint64_t freq) {
     return q * 1000000000ULL + (r * 1000000000ULL) / freq;
 }
 
-static void stable_sort_indices(uint32_t *idx, uint32_t *tmp, const double *mc, uint32_t n) {
+static void stable_sort_indices(
+    uint32_t *restrict idx,
+    uint32_t *restrict tmp,
+    const double *restrict mc,
+    uint32_t n
+) {
     for (uint32_t i = 0; i < n; i++) idx[i] = i;
 
     const uint32_t RUN = 16U;
@@ -91,8 +106,8 @@ static void stable_sort_indices(uint32_t *idx, uint32_t *tmp, const double *mc, 
         }
     }
 
-    uint32_t *src = idx;
-    uint32_t *dst = tmp;
+    uint32_t *restrict src = idx;
+    uint32_t *restrict dst = tmp;
     for (uint32_t width = RUN; width < n; width <<= 1) {
         for (uint32_t left = 0; left < n; left += (width << 1)) {
             uint32_t mid = left + width;
@@ -101,11 +116,23 @@ static void stable_sort_indices(uint32_t *idx, uint32_t *tmp, const double *mc, 
             if (right > n) right = n;
 
             uint32_t i = left, j = mid, k = left;
-            while (i < mid && j < right) {
-                if (mc[src[i]] <= mc[src[j]]) {
-                    dst[k++] = src[i++];
-                } else {
-                    dst[k++] = src[j++];
+            if (i < mid && j < right) {
+                uint32_t ui = src[i];
+                uint32_t uj = src[j];
+                double vi = mc[ui];
+                double vj = mc[uj];
+                for (;;) {
+                    if (vi <= vj) {
+                        dst[k++] = ui;
+                        if (++i == mid) break;
+                        ui = src[i];
+                        vi = mc[ui];
+                    } else {
+                        dst[k++] = uj;
+                        if (++j == right) break;
+                        uj = src[j];
+                        vj = mc[uj];
+                    }
                 }
             }
             while (i < mid) dst[k++] = src[i++];
@@ -121,18 +148,18 @@ static void stable_sort_indices(uint32_t *idx, uint32_t *tmp, const double *mc, 
 }
 
 /* Lockstep 4-way branchless binary search for (q0, q1, qp0, qp1) with strict [0, G-1] index clamp */
-static inline void bsearch4_cum(
-    const double *cum_k1,
+MORD_ALWAYS_INLINE void bsearch4_cum(
+    const double *restrict cum_k1,
     uint32_t g_cnt,
     uint32_t steps,
     double q0,
     double q1,
     double qp0,
     double qp1,
-    uint32_t *o0,
-    uint32_t *o1,
-    uint32_t *op0,
-    uint32_t *op1
+    uint32_t *restrict o0,
+    uint32_t *restrict o1,
+    uint32_t *restrict op0,
+    uint32_t *restrict op1
 ) {
     uint32_t last = g_cnt - 1;
     uint32_t lo0 = 0, hi0 = last;
@@ -168,7 +195,12 @@ static inline void bsearch4_cum(
     *op1 = (lp1 > last) ? last : lp1;
 }
 
-static inline uint32_t bsearch1_cum(const double *cum_k1, uint32_t g_cnt, uint32_t steps, double q) {
+MORD_ALWAYS_INLINE uint32_t bsearch1_cum(
+    const double *restrict cum_k1,
+    uint32_t g_cnt,
+    uint32_t steps,
+    double q
+) {
     uint32_t last = g_cnt - 1;
     uint32_t lo = 0, hi = last;
     for (uint32_t s = 0; s < steps; s++) {
@@ -190,6 +222,282 @@ typedef struct {
     double cum_gas;
     uint64_t fid;
 } UnitRec;
+
+typedef struct {
+    double sum_p;
+    double sum_pay;
+    double peak_p;
+    double sum_cost;
+    double sum_co2;
+    double sum_ps;
+    double sum_vre_rev;
+    double sum_unmet;
+    double scar_cnt;
+    double sum_slope;
+    double sum_lerner;
+    double peak_lerner;
+    double sum_coal;
+    double sum_gas;
+    double sum_srv;
+} ClearAccum;
+
+MORD_ALWAYS_INLINE void clear_hours_neon_core(
+    const double *restrict q_net,
+    const double *restrict q_plus,
+    const double *restrict vre_srv,
+    const double *restrict cum_k1,
+    const UnitRec *restrict unit_rec,
+    const double *restrict s_mc,
+    uint32_t G,
+    uint32_t H,
+    uint32_t bsteps,
+    double voll,
+    double inv_dk,
+    double firm_share,
+    int save_base,
+    double *restrict out_h_price,
+    double *restrict out_h_lerner,
+    ClearAccum *restrict acc
+) {
+    const double s_max = unit_rec[G].cum_k;
+    const double cum_c_g = unit_rec[G].cum_c;
+    const double cum_e_g = unit_rec[G].cum_e;
+    const double cum_coal_g = unit_rec[G].cum_coal;
+    const double cum_gas_g = unit_rec[G].cum_gas;
+
+    double sum_p = 0.0, sum_pay = 0.0, peak_p = 0.0;
+    double sum_cost = 0.0, sum_co2 = 0.0, sum_ps = 0.0;
+    double sum_vre_rev = 0.0, sum_unmet = 0.0, scar_cnt = 0.0;
+    double sum_slope = 0.0, sum_lerner = 0.0, peak_lerner = 0.0;
+    double sum_coal = 0.0, sum_gas = 0.0, sum_srv = 0.0;
+
+    uint32_t t = 0;
+#if defined(__aarch64__)
+    const float64x2_t v_zero = vdupq_n_f64(0.0);
+    const float64x2_t v_one = vdupq_n_f64(1.0);
+    const float64x2_t v_voll = vdupq_n_f64(voll);
+    const float64x2_t v_inv_dk = vdupq_n_f64(inv_dk);
+    const float64x2_t v_fshare = vdupq_n_f64(firm_share);
+    const float64x2_t v_smax = vdupq_n_f64(s_max);
+    const float64x2_t v_cg = vdupq_n_f64(cum_c_g);
+    const float64x2_t v_eg = vdupq_n_f64(cum_e_g);
+    const float64x2_t v_coalg = vdupq_n_f64(cum_coal_g);
+    const float64x2_t v_gasg = vdupq_n_f64(cum_gas_g);
+
+    float64x2_t a_p = v_zero, a_pay = v_zero, a_peak_p = v_zero;
+    float64x2_t a_cost = v_zero, a_co2 = v_zero, a_ps = v_zero;
+    float64x2_t a_vrev = v_zero, a_unm = v_zero, a_scar = v_zero;
+    float64x2_t a_slope = v_zero, a_lern = v_zero, a_peak_l = v_zero;
+    float64x2_t a_coal = v_zero, a_gas = v_zero, a_srv = v_zero;
+
+    for (; t + 1 < H; t += 2) {
+        float64x2_t vq = vld1q_f64(q_net + t);
+        float64x2_t vqp = vld1q_f64(q_plus + t);
+
+        uint32_t i0, i1, ip0, ip1;
+        bsearch4_cum(
+            cum_k1, G, bsteps,
+            vgetq_lane_f64(vq, 0), vgetq_lane_f64(vq, 1),
+            vgetq_lane_f64(vqp, 0), vgetq_lane_f64(vqp, 1),
+            &i0, &i1, &ip0, &ip1
+        );
+
+        const UnitRec *r0 = &unit_rec[i0];
+        const UnitRec *r1 = &unit_rec[i1];
+
+        /* Gather-and-consume in live-range order to eliminate vector register spills */
+        float64x2_t v_ck = vsetq_lane_f64(r1->cum_k, vdupq_n_f64(r0->cum_k), 1);
+        float64x2_t v_m = vsetq_lane_f64(r1->s_mc, vdupq_n_f64(r0->s_mc), 1);
+        float64x2_t v_delta = vsubq_f64(vq, v_ck);
+        uint64x2_t m_pos = vcgtq_f64(vq, v_zero);
+        uint64x2_t m_scar = vcgtq_f64(vq, v_smax);
+
+        float64x2_t v_p = vbslq_f64(m_pos, vbslq_f64(m_scar, v_voll, v_m), v_zero);
+        a_p = vaddq_f64(a_p, v_p);
+        a_peak_p = vmaxq_f64(a_peak_p, v_p);
+
+        float64x2_t v_srv = vbslq_f64(m_pos, vbslq_f64(m_scar, v_smax, vq), v_zero);
+        a_srv = vaddq_f64(a_srv, v_srv);
+
+        float64x2_t vvs = vld1q_f64(vre_srv + t);
+        a_vrev = vfmaq_f64(a_vrev, v_p, vvs);
+        a_pay = vaddq_f64(a_pay, vmulq_f64(v_p, vaddq_f64(vvs, v_srv)));
+
+        float64x2_t v_cc = vsetq_lane_f64(r1->cum_c, vdupq_n_f64(r0->cum_c), 1);
+        float64x2_t v_cost = vbslq_f64(m_pos, vbslq_f64(m_scar, v_cg, vfmaq_f64(v_cc, v_delta, v_m)), v_zero);
+        a_cost = vaddq_f64(a_cost, v_cost);
+        a_ps = vaddq_f64(a_ps, vsubq_f64(vmulq_f64(v_p, v_srv), v_cost));
+
+        a_unm = vaddq_f64(a_unm, vbslq_f64(m_scar, vsubq_f64(vq, v_smax), v_zero));
+        a_scar = vaddq_f64(a_scar, vbslq_f64(m_scar, v_one, v_zero));
+
+        float64x2_t v_ce = vsetq_lane_f64(r1->cum_e, vdupq_n_f64(r0->cum_e), 1);
+        float64x2_t v_e = vsetq_lane_f64(r1->s_co2, vdupq_n_f64(r0->s_co2), 1);
+        float64x2_t v_em = vbslq_f64(m_pos, vbslq_f64(m_scar, v_eg, vfmaq_f64(v_ce, v_delta, v_e)), v_zero);
+        a_co2 = vaddq_f64(a_co2, v_em);
+
+        uint64_t f0 = r0->fid;
+        uint64_t f1 = r1->fid;
+        float64x2_t v_ccoal = vsetq_lane_f64(r1->cum_coal, vdupq_n_f64(r0->cum_coal), 1);
+        float64x2_t v_ic = vsetq_lane_f64(f1 == FUEL_COAL ? 1.0 : 0.0, vdupq_n_f64(f0 == FUEL_COAL ? 1.0 : 0.0), 1);
+        float64x2_t v_cmw = vbslq_f64(m_pos, vbslq_f64(m_scar, v_coalg, vfmaq_f64(v_ccoal, v_delta, v_ic)), v_zero);
+        a_coal = vaddq_f64(a_coal, v_cmw);
+
+        float64x2_t v_cgas = vsetq_lane_f64(r1->cum_gas, vdupq_n_f64(r0->cum_gas), 1);
+        float64x2_t v_ig = vsetq_lane_f64(f1 == FUEL_GAS ? 1.0 : 0.0, vdupq_n_f64(f0 == FUEL_GAS ? 1.0 : 0.0), 1);
+        float64x2_t v_gmw = vbslq_f64(m_pos, vbslq_f64(m_scar, v_gasg, vfmaq_f64(v_cgas, v_delta, v_ig)), v_zero);
+        a_gas = vaddq_f64(a_gas, v_gmw);
+
+        float64x2_t v_mp = vsetq_lane_f64(s_mc[ip1], vdupq_n_f64(s_mc[ip0]), 1);
+        uint64x2_t mp_pos = vcgtq_f64(vqp, v_zero);
+        uint64x2_t mp_scar = vcgtq_f64(vqp, v_smax);
+        float64x2_t v_pp = vbslq_f64(mp_pos, vbslq_f64(mp_scar, v_voll, v_mp), v_zero);
+
+        float64x2_t v_slope = vmulq_f64(vsubq_f64(v_pp, v_p), v_inv_dk);
+        a_slope = vaddq_f64(a_slope, v_slope);
+
+        uint64x2_t m_valid_l = vandq_u64(vcgtq_f64(v_p, v_zero), m_pos);
+        float64x2_t v_p_safe = vbslq_f64(m_valid_l, v_p, v_one);
+        float64x2_t v_l_raw = vdivq_f64(vmulq_f64(vmulq_f64(v_fshare, vq), v_slope), v_p_safe);
+        float64x2_t v_l = vbslq_f64(m_valid_l, vminq_f64(v_one, v_l_raw), v_zero);
+        a_lern = vaddq_f64(a_lern, v_l);
+        a_peak_l = vmaxq_f64(a_peak_l, v_l);
+
+        if (save_base) {
+            vst1q_f64(out_h_price + t, v_p);
+            vst1q_f64(out_h_lerner + t, v_l);
+        }
+    }
+
+    sum_p = vaddvq_f64(a_p);
+    sum_pay = vaddvq_f64(a_pay);
+    peak_p = vmaxvq_f64(a_peak_p);
+    sum_cost = vaddvq_f64(a_cost);
+    sum_co2 = vaddvq_f64(a_co2);
+    sum_ps = vaddvq_f64(a_ps);
+    sum_vre_rev = vaddvq_f64(a_vrev);
+    sum_unmet = vaddvq_f64(a_unm);
+    scar_cnt = vaddvq_f64(a_scar);
+    sum_slope = vaddvq_f64(a_slope);
+    sum_lerner = vaddvq_f64(a_lern);
+    peak_lerner = vmaxvq_f64(a_peak_l);
+    sum_coal = vaddvq_f64(a_coal);
+    sum_gas = vaddvq_f64(a_gas);
+    sum_srv = vaddvq_f64(a_srv);
+#endif
+    for (; t < H; t++) {
+        double q = q_net[t];
+        double qp = q_plus[t];
+        double vsrv = vre_srv[t];
+        double p = 0.0, cost = 0.0, em = 0.0, srv = 0.0, unm = 0.0, cmw = 0.0, gmw = 0.0;
+        if (q > 0.0) {
+            if (q > s_max) {
+                p = voll; cost = cum_c_g; em = cum_e_g; srv = s_max;
+                unm = q - s_max; cmw = cum_coal_g; gmw = cum_gas_g; scar_cnt += 1.0;
+            } else {
+                uint32_t idx = bsearch1_cum(cum_k1, G, bsteps, q);
+                const UnitRec *ru = &unit_rec[idx];
+                double delta = q - ru->cum_k;
+                p = ru->s_mc;
+                cost = ru->cum_c + delta * p;
+                em = ru->cum_e + delta * ru->s_co2;
+                srv = q;
+                cmw = ru->cum_coal + (ru->fid == FUEL_COAL ? delta : 0.0);
+                gmw = ru->cum_gas + (ru->fid == FUEL_GAS ? delta : 0.0);
+            }
+        }
+        double pp = 0.0;
+        if (qp > 0.0) {
+            pp = (qp > s_max) ? voll : s_mc[bsearch1_cum(cum_k1, G, bsteps, qp)];
+        }
+        double slope = (pp - p) * inv_dk;
+        double lerner = 0.0;
+        if (p > 0.0 && q > 0.0) {
+            lerner = (firm_share * q * slope) / p;
+            if (lerner > 1.0) lerner = 1.0;
+        }
+        sum_p += p;
+        sum_pay += p * (vsrv + srv);
+        if (p > peak_p) peak_p = p;
+        sum_cost += cost;
+        sum_co2 += em;
+        sum_ps += p * srv - cost;
+        sum_vre_rev += p * vsrv;
+        sum_unmet += unm;
+        sum_slope += slope;
+        sum_lerner += lerner;
+        if (lerner > peak_lerner) peak_lerner = lerner;
+        sum_coal += cmw;
+        sum_gas += gmw;
+        sum_srv += srv;
+        if (save_base) {
+            out_h_price[t] = p;
+            out_h_lerner[t] = lerner;
+        }
+    }
+
+    acc->sum_p = sum_p;
+    acc->sum_pay = sum_pay;
+    acc->peak_p = peak_p;
+    acc->sum_cost = sum_cost;
+    acc->sum_co2 = sum_co2;
+    acc->sum_ps = sum_ps;
+    acc->sum_vre_rev = sum_vre_rev;
+    acc->sum_unmet = sum_unmet;
+    acc->scar_cnt = scar_cnt;
+    acc->sum_slope = sum_slope;
+    acc->sum_lerner = sum_lerner;
+    acc->peak_lerner = peak_lerner;
+    acc->sum_coal = sum_coal;
+    acc->sum_gas = sum_gas;
+    acc->sum_srv = sum_srv;
+}
+
+MORD_NOINLINE void clear_hours_neon(
+    const double *restrict q_net,
+    const double *restrict q_plus,
+    const double *restrict vre_srv,
+    const double *restrict cum_k1,
+    const UnitRec *restrict unit_rec,
+    const double *restrict s_mc,
+    uint32_t G,
+    uint32_t H,
+    uint32_t bsteps,
+    double voll,
+    double inv_dk,
+    double firm_share,
+    ClearAccum *restrict acc
+) {
+    clear_hours_neon_core(
+        q_net, q_plus, vre_srv, cum_k1, unit_rec, s_mc,
+        G, H, bsteps, voll, inv_dk, firm_share,
+        0, NULL, NULL, acc
+    );
+}
+
+MORD_NOINLINE void clear_hours_neon_save(
+    const double *restrict q_net,
+    const double *restrict q_plus,
+    const double *restrict vre_srv,
+    const double *restrict cum_k1,
+    const UnitRec *restrict unit_rec,
+    const double *restrict s_mc,
+    uint32_t G,
+    uint32_t H,
+    uint32_t bsteps,
+    double voll,
+    double inv_dk,
+    double firm_share,
+    double *restrict out_h_price,
+    double *restrict out_h_lerner,
+    ClearAccum *restrict acc
+) {
+    clear_hours_neon_core(
+        q_net, q_plus, vre_srv, cum_k1, unit_rec, s_mc,
+        G, H, bsteps, voll, inv_dk, firm_share,
+        1, out_h_price, out_h_lerner, acc
+    );
+}
 
 static int read_all(int fd, void *buf, size_t len) {
     uint8_t *p = (uint8_t *)buf;
@@ -388,11 +696,7 @@ int main(int argc, char **argv) {
 
 #if defined(__aarch64__)
     float64x2_t v_zero = vdupq_n_f64(0.0);
-    float64x2_t v_one = vdupq_n_f64(1.0);
-    float64x2_t v_voll = vdupq_n_f64(voll);
     float64x2_t v_dk = vdupq_n_f64(dk);
-    float64x2_t v_inv_dk = vdupq_n_f64(inv_dk);
-    float64x2_t v_fshare = vdupq_n_f64(firm_share);
 #endif
 
     for (uint32_t b = 0; b < n_shock; b++) {
@@ -519,200 +823,47 @@ int main(int argc, char **argv) {
                 return 7;
             }
 
-            double s_max = cum_k[G];
             const double *cum_k1 = cum_k + 1;
             int save_base = (a == 0 && b == 0);
 
-            double sum_p = 0.0, sum_pay = 0.0, peak_p = 0.0;
-            double sum_cost = 0.0, sum_co2 = 0.0, sum_ps = 0.0;
-            double sum_vre_rev = 0.0, sum_unmet = 0.0, scar_cnt = 0.0;
-            double sum_slope = 0.0, sum_lerner = 0.0, peak_lerner = 0.0;
-            double sum_coal = 0.0, sum_gas = 0.0, sum_srv = 0.0;
-
-            t = 0;
-#if defined(__aarch64__)
-            float64x2_t v_smax = vdupq_n_f64(s_max);
-            float64x2_t v_cg = vdupq_n_f64(unit_rec[G].cum_c);
-            float64x2_t v_eg = vdupq_n_f64(unit_rec[G].cum_e);
-            float64x2_t v_coalg = vdupq_n_f64(unit_rec[G].cum_coal);
-            float64x2_t v_gasg = vdupq_n_f64(unit_rec[G].cum_gas);
-
-            float64x2_t a_p = v_zero, a_pay = v_zero, a_peak_p = v_zero;
-            float64x2_t a_cost = v_zero, a_co2 = v_zero, a_ps = v_zero;
-            float64x2_t a_vrev = v_zero, a_unm = v_zero, a_scar = v_zero;
-            float64x2_t a_slope = v_zero, a_lern = v_zero, a_peak_l = v_zero;
-            float64x2_t a_coal = v_zero, a_gas = v_zero, a_srv = v_zero;
-
-            for (; t + 1 < H; t += 2) {
-                float64x2_t vq = vld1q_f64(q_net + t);
-                float64x2_t vqp = vld1q_f64(q_plus + t);
-                float64x2_t vvs = vld1q_f64(vre_srv + t);
-
-                uint32_t i0, i1, ip0, ip1;
-                bsearch4_cum(
-                    cum_k1, G, bsteps,
-                    vgetq_lane_f64(vq, 0), vgetq_lane_f64(vq, 1),
-                    vgetq_lane_f64(vqp, 0), vgetq_lane_f64(vqp, 1),
-                    &i0, &i1, &ip0, &ip1
-                );
-
-                const UnitRec *r0 = &unit_rec[i0];
-                const UnitRec *r1 = &unit_rec[i1];
-
-                float64x2_t v_ck = vsetq_lane_f64(r1->cum_k, vdupq_n_f64(r0->cum_k), 1);
-                float64x2_t v_cc = vsetq_lane_f64(r1->cum_c, vdupq_n_f64(r0->cum_c), 1);
-                float64x2_t v_ce = vsetq_lane_f64(r1->cum_e, vdupq_n_f64(r0->cum_e), 1);
-                float64x2_t v_ccoal = vsetq_lane_f64(r1->cum_coal, vdupq_n_f64(r0->cum_coal), 1);
-                float64x2_t v_cgas = vsetq_lane_f64(r1->cum_gas, vdupq_n_f64(r0->cum_gas), 1);
-
-                float64x2_t v_m = vsetq_lane_f64(r1->s_mc, vdupq_n_f64(r0->s_mc), 1);
-                float64x2_t v_e = vsetq_lane_f64(r1->s_co2, vdupq_n_f64(r0->s_co2), 1);
-                float64x2_t v_ic = vsetq_lane_f64(r1->fid == FUEL_COAL ? 1.0 : 0.0, vdupq_n_f64(r0->fid == FUEL_COAL ? 1.0 : 0.0), 1);
-                float64x2_t v_ig = vsetq_lane_f64(r1->fid == FUEL_GAS ? 1.0 : 0.0, vdupq_n_f64(r0->fid == FUEL_GAS ? 1.0 : 0.0), 1);
-                float64x2_t v_mp = vsetq_lane_f64(s_mc[ip1], vdupq_n_f64(s_mc[ip0]), 1);
-
-                float64x2_t v_delta = vsubq_f64(vq, v_ck);
-                uint64x2_t m_pos = vcgtq_f64(vq, v_zero);
-                uint64x2_t m_scar = vcgtq_f64(vq, v_smax);
-
-                float64x2_t v_p = vbslq_f64(m_pos, vbslq_f64(m_scar, v_voll, v_m), v_zero);
-                float64x2_t v_cost = vbslq_f64(m_pos, vbslq_f64(m_scar, v_cg, vfmaq_f64(v_cc, v_delta, v_m)), v_zero);
-                float64x2_t v_em = vbslq_f64(m_pos, vbslq_f64(m_scar, v_eg, vfmaq_f64(v_ce, v_delta, v_e)), v_zero);
-                float64x2_t v_srv = vbslq_f64(m_pos, vbslq_f64(m_scar, v_smax, vq), v_zero);
-                float64x2_t v_unm = vbslq_f64(m_scar, vsubq_f64(vq, v_smax), v_zero);
-                float64x2_t v_scar_inc = vbslq_f64(m_scar, v_one, v_zero);
-                float64x2_t v_cmw = vbslq_f64(m_pos, vbslq_f64(m_scar, v_coalg, vfmaq_f64(v_ccoal, v_delta, v_ic)), v_zero);
-                float64x2_t v_gmw = vbslq_f64(m_pos, vbslq_f64(m_scar, v_gasg, vfmaq_f64(v_cgas, v_delta, v_ig)), v_zero);
-
-                uint64x2_t mp_pos = vcgtq_f64(vqp, v_zero);
-                uint64x2_t mp_scar = vcgtq_f64(vqp, v_smax);
-                float64x2_t v_pp = vbslq_f64(mp_pos, vbslq_f64(mp_scar, v_voll, v_mp), v_zero);
-
-                float64x2_t v_slope = vmulq_f64(vsubq_f64(v_pp, v_p), v_inv_dk);
-                uint64x2_t m_valid_l = vandq_u64(vcgtq_f64(v_p, v_zero), m_pos);
-                float64x2_t v_p_safe = vbslq_f64(m_valid_l, v_p, v_one);
-                float64x2_t v_l_raw = vdivq_f64(vmulq_f64(vmulq_f64(v_fshare, vq), v_slope), v_p_safe);
-                float64x2_t v_l = vbslq_f64(m_valid_l, vminq_f64(v_one, v_l_raw), v_zero);
-
-                float64x2_t v_pay = vmulq_f64(v_p, vaddq_f64(vvs, v_srv));
-                float64x2_t v_ps = vsubq_f64(vmulq_f64(v_p, v_srv), v_cost);
-
-                a_p = vaddq_f64(a_p, v_p);
-                a_pay = vaddq_f64(a_pay, v_pay);
-                a_peak_p = vmaxq_f64(a_peak_p, v_p);
-                a_cost = vaddq_f64(a_cost, v_cost);
-                a_co2 = vaddq_f64(a_co2, v_em);
-                a_ps = vaddq_f64(a_ps, v_ps);
-                a_vrev = vfmaq_f64(a_vrev, v_p, vvs);
-                a_unm = vaddq_f64(a_unm, v_unm);
-                a_scar = vaddq_f64(a_scar, v_scar_inc);
-                a_slope = vaddq_f64(a_slope, v_slope);
-                a_lern = vaddq_f64(a_lern, v_l);
-                a_peak_l = vmaxq_f64(a_peak_l, v_l);
-                a_coal = vaddq_f64(a_coal, v_cmw);
-                a_gas = vaddq_f64(a_gas, v_gmw);
-                a_srv = vaddq_f64(a_srv, v_srv);
-
-                if (save_base) {
-                    vst1q_f64(out_h_price + t, v_p);
-                    vst1q_f64(out_h_lerner + t, v_l);
-                }
-            }
-
-            sum_p = vaddvq_f64(a_p);
-            sum_pay = vaddvq_f64(a_pay);
-            peak_p = vmaxvq_f64(a_peak_p);
-            sum_cost = vaddvq_f64(a_cost);
-            sum_co2 = vaddvq_f64(a_co2);
-            sum_ps = vaddvq_f64(a_ps);
-            sum_vre_rev = vaddvq_f64(a_vrev);
-            sum_unmet = vaddvq_f64(a_unm);
-            scar_cnt = vaddvq_f64(a_scar);
-            sum_slope = vaddvq_f64(a_slope);
-            sum_lerner = vaddvq_f64(a_lern);
-            peak_lerner = vmaxvq_f64(a_peak_l);
-            sum_coal = vaddvq_f64(a_coal);
-            sum_gas = vaddvq_f64(a_gas);
-            sum_srv = vaddvq_f64(a_srv);
-#endif
-            for (; t < H; t++) {
-                double q = q_net[t];
-                double qp = q_plus[t];
-                double vsrv = vre_srv[t];
-                double p = 0.0, cost = 0.0, em = 0.0, srv = 0.0, unm = 0.0, cmw = 0.0, gmw = 0.0;
-                if (q > 0.0) {
-                    if (q > s_max) {
-                        p = voll; cost = unit_rec[G].cum_c; em = unit_rec[G].cum_e; srv = s_max;
-                        unm = q - s_max; cmw = unit_rec[G].cum_coal; gmw = unit_rec[G].cum_gas; scar_cnt += 1.0;
-                    } else {
-                        uint32_t idx = bsearch1_cum(cum_k1, G, bsteps, q);
-                        const UnitRec *ru = &unit_rec[idx];
-                        double delta = q - ru->cum_k;
-                        p = ru->s_mc;
-                        cost = ru->cum_c + delta * p;
-                        em = ru->cum_e + delta * ru->s_co2;
-                        srv = q;
-                        cmw = ru->cum_coal + (ru->fid == FUEL_COAL ? delta : 0.0);
-                        gmw = ru->cum_gas + (ru->fid == FUEL_GAS ? delta : 0.0);
-                    }
-                }
-                double pp = 0.0;
-                if (qp > 0.0) {
-                    pp = (qp > s_max) ? voll : s_mc[bsearch1_cum(cum_k1, G, bsteps, qp)];
-                }
-                double slope = (pp - p) * inv_dk;
-                double lerner = 0.0;
-                if (p > 0.0 && q > 0.0) {
-                    lerner = (firm_share * q * slope) / p;
-                    if (lerner > 1.0) lerner = 1.0;
-                }
-                sum_p += p;
-                sum_pay += p * (vsrv + srv);
-                if (p > peak_p) peak_p = p;
-                sum_cost += cost;
-                sum_co2 += em;
-                sum_ps += p * srv - cost;
-                sum_vre_rev += p * vsrv;
-                sum_unmet += unm;
-                sum_slope += slope;
-                sum_lerner += lerner;
-                if (lerner > peak_lerner) peak_lerner = lerner;
-                sum_coal += cmw;
-                sum_gas += gmw;
-                sum_srv += srv;
-                if (save_base) {
-                    out_h_price[t] = p;
-                    out_h_lerner[t] = lerner;
-                }
-            }
-
+            ClearAccum acc;
             if (save_base) {
+                clear_hours_neon_save(
+                    q_net, q_plus, vre_srv, cum_k1, unit_rec, s_mc,
+                    G, H, bsteps, voll, inv_dk, firm_share,
+                    out_h_price, out_h_lerner, &acc
+                );
                 for (i = 0; i < G; i++) {
                     out_s_cum[i] = cum_k[i + 1];
                     out_s_mc[i] = s_mc[i];
                     out_s_fid[i] = (double)fid[idx_arr[i]];
                 }
+            } else {
+                clear_hours_neon(
+                    q_net, q_plus, vre_srv, cum_k1, unit_rec, s_mc,
+                    G, H, bsteps, voll, inv_dk, firm_share, &acc
+                );
             }
 
-            double total_served_dem = total_vre_srv + sum_srv;
+            double total_served_dem = total_vre_srv + acc.sum_srv;
             double *dst = out_scen + ((uint64_t)a * n_shock + b) * N_METRICS;
-            dst[0] = sum_p * inv_h;
-            dst[1] = (total_served_dem > 0.0) ? (sum_pay / total_served_dem) : 0.0;
-            dst[2] = peak_p;
-            dst[3] = sum_cost * inv_1e6;
-            dst[4] = sum_co2 * inv_1e6;
-            dst[5] = sum_ps * inv_1e6;
-            dst[6] = sum_pay * inv_1e6;
-            dst[7] = sum_vre_rev * inv_1e6;
-            dst[8] = sum_unmet * inv_1e3;
-            dst[9] = scar_cnt;
-            dst[10] = (sum_slope * inv_h) * 1000.0;
-            dst[11] = sum_lerner * inv_h;
-            dst[12] = peak_lerner;
-            dst[13] = sum_coal * inv_1e6;
-            dst[14] = sum_gas * inv_1e6;
-            dst[15] = sum_srv * inv_1e6;
-            dst[16] = (sum_unmet * voll) * inv_1e6;
+            dst[0] = acc.sum_p * inv_h;
+            dst[1] = (total_served_dem > 0.0) ? (acc.sum_pay / total_served_dem) : 0.0;
+            dst[2] = acc.peak_p;
+            dst[3] = acc.sum_cost * inv_1e6;
+            dst[4] = acc.sum_co2 * inv_1e6;
+            dst[5] = acc.sum_ps * inv_1e6;
+            dst[6] = acc.sum_pay * inv_1e6;
+            dst[7] = acc.sum_vre_rev * inv_1e6;
+            dst[8] = acc.sum_unmet * inv_1e3;
+            dst[9] = acc.scar_cnt;
+            dst[10] = (acc.sum_slope * inv_h) * 1000.0;
+            dst[11] = acc.sum_lerner * inv_h;
+            dst[12] = acc.peak_lerner;
+            dst[13] = acc.sum_coal * inv_1e6;
+            dst[14] = acc.sum_gas * inv_1e6;
+            dst[15] = acc.sum_srv * inv_1e6;
+            dst[16] = (acc.sum_unmet * voll) * inv_1e6;
         }
     }
 
